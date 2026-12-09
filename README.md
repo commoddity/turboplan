@@ -40,7 +40,7 @@ One argument: the **absolute path** of the target project.
 ./scripts/install-into.sh /absolute/path/to/YOUR_PROJECT
 ```
 
-The script copies rules, skills, and phase templates into your repo. It does not build a code graph.
+The script copies rules, skills, phase templates, checklists, and the verify seeds (Makefile, lefthook, commit-msg checker, cleanup helper) into your repo. It does not build a code graph.
 
 A project that already has `.cursor/rules/general.mdc` and the dialectic skill is already on Turboplan. Do not run the installer again. Upgrade it:
 
@@ -54,7 +54,7 @@ A project that already has `.cursor/rules/general.mdc` and the dialectic skill i
 Then (install only copies generic Turboplan scaffolding — `/grill-me` grills your **idea**, not product code):
 
 1. Open `YOUR_PROJECT` in Cursor
-2. Run `/grill-me` (💡 `large` model — see [Model recommendations](#model-recommendations)) — stress-tests assumptions in rounds; an explicit **yes** writes `planning/intents/Fnn.md`
+2. Run `/grill-me` (💡 `large` model — see [Model recommendations](#️-model-recommendations)) — stress-tests assumptions in rounds; an explicit **yes** writes `planning/intents/Fnn.md`
 3. Run `/bootstrap-turboplan` (new project) or `/setup-tasks` (existing project — new phases without rebuilding infrastructure)
    - 💡 `large` model — complex reasoning; the skill reads the confirmed intent file
    - ❕ BE THOROUGH — this input drives rules, phases, and README quality
@@ -72,7 +72,7 @@ flowchart TD
     C -->|"push + Manual test + next branch"| P
 ```
 
-Every idea starts with the same grill: [/grill-me](METHODOLOGY.md#-grilling-between-idea-and-planning)
+Every idea starts with the same grill: [/grill-me](METHODOLOGY.md#-grilling-before-planning--for-any-idea)
 interrogates it in rounds over a design tree (facts via sub-agents, decisions
 via the human). Silence is not a decision. An explicit **yes** writes
 `planning/intents/Fnn.md`, and the turn stops there. Most valuable on
@@ -81,7 +81,7 @@ greenfield work, where nothing is settled yet. Then:
 - **New project** → `/bootstrap-turboplan`, which reads that intent and turns it into rules + phases.
 - **New feature** → `/setup-tasks`, which reads the new intent plus current rules and INDEX, then appends phase stubs without disturbing existing infrastructure.
 
-Plans will be **handoff-ready** for a lesser execute agent (see hub "[Model split](METHODOLOGY.md#model-split)").
+Plans will be **handoff-ready** for a lesser execute agent (see hub [Model split](#model-split)).
 Only flag large-model execute when the task is exceptionally hard.
 
 Execute commits each green slice **locally** on the task branch. The subject is one line:
@@ -105,7 +105,7 @@ During execute, **ponytail** is the size rule for product source: the smallest c
 
 ### Model split
 
-See [Model recommendations](#model-recommendations) for the specific providers and models
+See [Model recommendations](#️-model-recommendations) for the specific providers and models
 behind each size tier.
 
 | Skill                                   | Recommended model                         |
@@ -158,7 +158,7 @@ Combined with the hub's routing map, the evolving `.cursor/rules/*.mdc` files ar
 - ❌ **Do not** create rules anywhere but `.cursor/rules/`. Skills live in `.cursor/skills/`.
 - 1️⃣ **One InProgress phase task** at a time unless the human explicitly allows more.
 - ✅ **INDEX Status** uses `✅` when complete (not the word `Done` in the INDEX column).
-- 📝 **Commit subjects** are `Fnn Tnn Sn One sentence.` Execute commits locally. Complete pushes.
+- 📝 **Commit subjects** are `Fnn Tnn Sn One sentence.` Execute commits locally. Complete pushes. A seeded `commit-msg` hook refuses a subject that does not match.
 - 🧪 **Behavior changes** start from a test that fails, then the code that makes it pass.
 - ⏸️ **Irreversible steps** (auth, destructive data changes, payments, secrets, anything `git revert` cannot undo) wait for an explicit yes.
 - 🚫 Product **features** are out of scope for bootstrap; bootstrap produces rules +
@@ -230,7 +230,12 @@ using latest stable toolchain versions. For Go projects, the seed Makefile inclu
 `lint`, `test`, `build`, `build-all` (multi-platform), and `verify` (= lint+test+build).  
 Bootstrap ships this to the project root (from `templates/seeds/verify/` →  
 `planning/verify-SEED/` after install — bootstrap must still copy/adapt to  
-**repo root** + `lefthook install`).
+**repo root** + `lefthook install`). The same seeds ship
+`scripts/check-commit-subject.sh` and the `commit-msg` hook, so the subject
+grammar is enforced instead of repeated across skills. As its last step,
+bootstrap runs `scripts/cleanup-scaffold.sh`, which deletes a seed only once the
+root artifact it seeds exists, and keeps the phase templates that `/setup-tasks`
+and `/grill-me` read.
 
 ### 📕 Influence
 
@@ -254,7 +259,7 @@ That is the philosophical warrant for treating `.cursor/rules/` as a **material 
 
 Authority: Rule Maintenance in the installed `general.mdc`. Invoke manually after non-trivial sessions; `/task-3-complete` runs it as part of close-out.
 
-- **Disposition** — Before Mode A, choose one destination. A mistake `make verify` can catch becomes a check, and that check's failure text names the fix. A slow search becomes one pointer in the spoke that already owns the path. A failure the next agent must recognize stays a symptom / cause / fix row.
+- **Disposition** — Before Mode A, choose one destination. A mistake `make verify` can catch becomes a check, and that check's failure text names the fix. A slow search becomes one pointer in the spoke that already owns the path. A failure the next agent must recognize stays a symptom / cause / fix row. Surviving prose passes the hub's quality test: it restates no openable command, pin, or path, and it keeps measured limits, returning failures, and `Docs:` URLs.
 - **Mode A** — After qualifying debugging (>5 min, docs consulted, multiple attempts, or non-obvious root cause): extract a class that does not need a file name, then encode it.
 - **Mode B** — After structural code changes: update the map. A map entry may name files, routes, and components. It does not have to pass the class test.
 - **Shared** — Prefer refining overlapping entries over proliferating duplicates; propose a human-approved split if a rule file exceeds ~600 lines (earlier if approaching ~550); timestamp `<!-- last-verified: YYYY-MM -->`; review entries older than six months when working in that domain.
@@ -271,7 +276,7 @@ If Modes A/B find nothing: *"Nothing to capture — session was routine."*
 │   └── validate-skills.sh ........ 🧪 Structure check for skills, commit format, checklists
 ├── METHODOLOGY.md ................ 🧠 Why this works; entry points; work loop
 ├── templates/
-│   ├── seeds/ .................... 🌱 readme · gitignore · verify (Makefile / lefthook / golangci / graphifyignore)
+│   ├── seeds/ .................... 🌱 readme · gitignore · verify (Makefile / lefthook / commit-msg · cleanup · golangci / graphifyignore)
 │   ├── checklists/ ............... ✅ definition of done · security · observability
 │   ├── rules/ .................... 📜 Hub, domain example, file-craft spokes, moment spokes
 │   ├── spoke-seeds/ .............. 📎 deprecation.mdc (copied live only for a removal)
