@@ -12,26 +12,35 @@ err() {
   fail=1
 }
 
-NEEDLE='F[0-9]{2,} T[0-9]{2,} S[1-9][0-9]*'
-
-required_format=(
-  templates/rules/general.mdc
-  templates/skills/task-1-plan/SKILL.md
-  templates/skills/task-2-execute/SKILL.md
-  templates/skills/task-3-complete/SKILL.md
-  templates/skills/bootstrap-turboplan/SKILL.md
-  templates/phases/INDEX.md
-  templates/phases/TXX-template.md
-  METHODOLOGY.md
-  README.md
-  templates/seeds/readme/README-SEED.md
+HUB_GENERAL='templates/rules/general.mdc'
+COMMIT_CHECK='templates/seeds/verify/check-commit-subject.sh'
+COMMIT_FRAGMENTS=(
+  'F[0-9]{2,}'
+  'T[0-9]{2,}'
+  'S[1-9][0-9]*'
+  '[A-Z][^.!?]*\.$'
 )
 
-for f in "${required_format[@]}"; do
-  if ! grep -q -F "${NEEDLE}" "${f}"; then
-    err "${f} missing commit machine check"
+if [[ ! -x "${COMMIT_CHECK}" ]]; then
+  err "${COMMIT_CHECK} missing or not executable"
+fi
+for frag in "${COMMIT_FRAGMENTS[@]}"; do
+  if ! grep -q -F "${frag}" "${COMMIT_CHECK}"; then
+    err "${COMMIT_CHECK} missing commit grammar fragment ${frag}"
+  fi
+  if ! grep -q -F "${frag}" "${HUB_GENERAL}"; then
+    err "${HUB_GENERAL} missing commit grammar fragment ${frag}"
   fi
 done
+if ! grep -q -F 'F[0-9]{2,} T[0-9]{2,} S[1-9][0-9]*' "${HUB_GENERAL}"; then
+  err "${HUB_GENERAL} missing commit machine check"
+fi
+if ! grep -q 'commit-msg:' templates/seeds/verify/lefthook.yml; then
+  err "lefthook seed missing commit-msg hook"
+fi
+if ! grep -q 'check-commit-subject.sh' templates/seeds/verify/lefthook.yml; then
+  err "lefthook seed commit-msg must invoke check-commit-subject.sh"
+fi
 
 shopt -s nullglob
 for skill in templates/skills/*/SKILL.md; do
@@ -132,6 +141,13 @@ if grep -R -n -E -i 'addyosmani|agent-skills|using-agent-skills' \
     --include='*.md' --include='*.mdc' --include='*.sh' \
     templates METHODOLOGY.md README.md scripts/install-into.sh scripts/upgrade-into.sh >&2 || true
   err "disallowed external name present"
+fi
+
+if [[ ! -x templates/seeds/verify/cleanup-scaffold.sh ]]; then
+  err "cleanup-scaffold seed missing or not executable"
+fi
+if ! grep -q '_INTENT_TEMPLATE.md' templates/seeds/verify/cleanup-scaffold.sh; then
+  err "cleanup-scaffold must keep the phase templates"
 fi
 
 for phrase in \

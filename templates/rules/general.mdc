@@ -346,6 +346,8 @@ A map entry may name files, routes, and components. A map entry that fails the c
 
 <!-- turboplan:disposition-principle -->
 A mechanical miss becomes a check in the repo’s verify gate (`Makefile`, lefthook, the lint config). A recognition class stays a symptom / cause / fix entry. A file-specific fact stays in the spoke whose globs own that path. The disposition procedure is `/dialectic-of-cognition`. Do not add it to this hub.
+
+**Prose quality — delete or rewrite** a line that restates a command, a pin, or a path the agent can open; that hedges (`should`, `be careful`, `make sure`); that narrates history; that duplicates another file; or that nobody could tell was followed. **Keep** a measured limit with its number, a returning failure mode, a choice against the obvious shape (name the obvious shape), a contract a caller depends on, or an external fact with a `Docs:` URL. A rule is an imperative or a named failure mode.
 <!-- /turboplan:disposition-principle -->
 
 ### 1. Particular → General (abstract)
@@ -399,6 +401,9 @@ split to the user. Never split without approval.
 ---
 
 ## Routing Table — Problem Class → Rule File
+
+Path routing is the `globs:` frontmatter on each spoke. This table is only for
+problem classes that have no path.
 
 | Change type / Problem domain | Rule file |
 | ---------------------------- | --------- |

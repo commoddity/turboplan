@@ -174,6 +174,22 @@ skip_prose = exe is not None and already_v2(hub, dial, exe)
 if skip_prose:
     print("already at methodology 2")
     notes.append("already at methodology 2")
+    for name in ("ponytail", "abort-gate", "disposition-principle", "graphify-query"):
+        if has_pair(hub, name):
+            hub = replace_pair(hub, name, blocks[name])
+            insertions.append(f"{name} replaced from pack")
+    if has_pair(dial, "disposition"):
+        dial = replace_pair(dial, "disposition", blocks["disposition"])
+        insertions.append("disposition replaced from pack")
+    if exe is not None and has_pair(exe, "execute-ponytail-graph"):
+        exe = replace_pair(exe, "execute-ponytail-graph", blocks["execute-ponytail-graph"])
+        insertions.append("execute-ponytail-graph replaced from pack")
+    if hub != read_text(hub_path):
+        hub_path.write_text(hub, encoding="utf-8")
+    if dial != read_text(dial_path):
+        dial_path.write_text(dial, encoding="utf-8")
+    if exe is not None and exe != read_text(exec_path):
+        exec_path.write_text(exec_path, encoding="utf-8")
 else:
     # Version comment after YAML frontmatter.
     if VERSION_LINE in hub:
@@ -362,6 +378,52 @@ else:
         )
         hook_path.write_text(hook + ("" if hook.endswith("\n") else "\n") + addition, encoding="utf-8")
         insertions.append("lefthook post-commit command appended")
+
+# Commit grammar: ship the checker, then wire commit-msg once.
+commit_check_src = pack / "templates/seeds/verify/check-commit-subject.sh"
+commit_check_dst = target / "scripts/check-commit-subject.sh"
+if commit_check_src.is_file():
+    commit_check_dst.parent.mkdir(parents=True, exist_ok=True)
+    if not commit_check_dst.is_file():
+        shutil.copyfile(commit_check_src, commit_check_dst)
+        commit_check_dst.chmod(0o755)
+        insertions.append("scripts/check-commit-subject.sh created from seed")
+    else:
+        notes.append("scripts/check-commit-subject.sh already present")
+    if hook_path.is_file():
+        hook = read_text(hook_path)
+        if re.search(r"(?m)^commit-msg:\s*$", hook):
+            notes.append("lefthook already has commit-msg")
+        else:
+            addition = (
+                "\ncommit-msg:\n  commands:\n    subject:\n      run: "
+                "scripts/check-commit-subject.sh {1}\n"
+            )
+            hook_path.write_text(hook + ("" if hook.endswith("\n") else "\n") + addition, encoding="utf-8")
+            insertions.append("lefthook commit-msg command appended")
+    else:
+        notes.append("lefthook.yml absent, commit-msg not added")
+
+# Scaffolding cleanup. Guard-driven: a seed goes only once its root artifact exists.
+cleanup_src = pack / "templates/seeds/verify/cleanup-scaffold.sh"
+cleanup_dst = target / "scripts/cleanup-scaffold.sh"
+if cleanup_src.is_file():
+    cleanup_dst.parent.mkdir(parents=True, exist_ok=True)
+    if not cleanup_dst.is_file():
+        shutil.copyfile(cleanup_src, cleanup_dst)
+        cleanup_dst.chmod(0o755)
+        insertions.append("scripts/cleanup-scaffold.sh created from seed")
+    proc = subprocess.run(
+        ["bash", str(cleanup_dst)],
+        cwd=target,
+        capture_output=True,
+        text=True,
+    )
+    for line in proc.stdout.splitlines():
+        if line.startswith("removed ") or line.startswith("kept "):
+            notes.append("scaffold " + line)
+    if proc.returncode != 0:
+        notes.append("cleanup-scaffold failed; see its output")
 
 graph_result = "CLI missing, graph not built"
 graph_json = target / "graphify-out" / "graph.json"

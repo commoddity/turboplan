@@ -114,7 +114,7 @@ flowchart LR
 | `/dialectic-of-cognition` | End of hard sessions            | —                                                                         | Disposition, then encode a class or a map entry into spokes |
 | `/audit-rules`            | Periodically                    | —                                                                         | Read-only audit of rules/skills vs tree                                           |
 
-> 💡 See [README: Model recommendations](README.md#model-recommendations) for which
+> 💡 See [README: Model recommendations](README.md#️-model-recommendations) for which
 > specific provider/models correspond to each size tier. These are **recommendations,**
 > not hard rules — use the best model you have access to for the task's complexity budget.
 
@@ -224,7 +224,7 @@ the task stubs.
 ## 🔁 Running the loop
 
 After bootstrap or `/setup-tasks` produces tasks, the work loop is (see
-[README: Model recommendations](README.md#model-recommendations) for which
+[README: Model recommendations](README.md#️-model-recommendations) for which
 specific providers/models correspond to each size tier — these are recommendations):
 
 1. **Plan** (`/task-1-plan TXX`): medium by default; switch to large only for complex
@@ -312,8 +312,9 @@ per task.
 
 `./scripts/validate-skills.sh` checks that every skill has rationalizations,
 red flags, an evidence checklist, and an under-pressure section, and that the
-commit machine check is present in the hub, the work-loop skills, and these
-docs. It checks structure. It does not execute a model. Run it after editing
+commit machine check is present in the hub, the `check-commit-subject.sh`
+seed matches it, and `lefthook.yml` wires `commit-msg`. Pack docs may still
+repeat the grammar for humans. It checks structure. It does not execute a model. Run it after editing
 skills. `/audit-rules`, on an installed project, checks the same headings
 against the tree.
 
@@ -352,6 +353,7 @@ Disposition runs before Modes A and B. One candidate gets one destination:
 - A slow file search becomes one pointer in the spoke whose globs already cover that path.
 - A failure the next agent must recognize from symptoms becomes a symptom / cause / fix row.
 - A judgment for a reviewer, an access note, or a deletion is proposed and waits for a yes.
+- Prose that survives is an imperative or a named failure mode. It restates no openable command, pin, or path, and it keeps a measured limit, a returning failure, a named choice against the obvious shape, or a `Docs:` URL.
 
 Mode A writes the class. Mode B may name files, routes, and components when the architecture map changed. There is no third mode. If nothing qualifies, the result is still one line: "Nothing to capture — session was routine."
 
@@ -374,7 +376,7 @@ A missing binary makes the post-commit hook red and does not undo the commit. Th
 
 An `EXTRACTED` edge is a reason to open a file. An `INFERRED` or `AMBIGUOUS` edge is a hint, not a rule. If the spoke and the edge disagree, the spoke wins.
 
-An existing Turboplan project gets the same blocks and the same ignore file from `scripts/upgrade-into.sh /absolute/path`. Do not re-run `install-into.sh`. A second upgrade prints `already at methodology 2` and does not duplicate the blocks.
+An existing Turboplan project gets the same blocks and the same ignore file from `scripts/upgrade-into.sh /absolute/path`. Do not re-run `install-into.sh`. A second upgrade prints `already at methodology 2` and refreshes the marked blocks from the pack without duplicating them, so rule text improves without touching hand-edited prose outside the markers. The same run ships `scripts/check-commit-subject.sh`, adds the `commit-msg` hook, and runs the scaffolding cleanup.
 
 ---
 
@@ -401,6 +403,11 @@ the target repo.
 
 - **Verify gate**: root `Makefile` with `verify` target (lint + test + build),
   lint config, lefthook pre-commit → verify. A new check's failure text names the fix.
+- **Commit grammar**: lefthook `commit-msg` runs `scripts/check-commit-subject.sh`.
+  The hub names the regex once; other files point at it.
+- **Scaffolding cleanup**: `scripts/cleanup-scaffold.sh` deletes a seed only once
+  the root artifact it seeds exists. `planning/phases/_TEMPLATE.md` and
+  `_INTENT_TEMPLATE.md` stay because the phase skills read them.
 - **Local code graph**: `.graphifyignore` at the repo root, `graphify-out/` gitignored,
   lefthook post-commit runs `GRAPHIFY_BACKEND=none graphify update .`. Bootstrap
   installs the free `graphify` CLI (PyPI `graphifyy`) when it is not on PATH.
@@ -434,7 +441,7 @@ the target repo.
 - Hub retains Karpathy Behavioral Guidelines + Definition of Done + Commit messages + Irreversible steps + Rule Maintenance 0–7 + Safety / Workflow Rails
 - Confirmed `planning/intents/F01.md` exists; quality bar copied into the hub
 - `planning/checklists/` present (definition of done, security, observability)
-- Git repo + root `Makefile` with `verify` target + lint config named in the hub + lefthook installed
+- Git repo + root `Makefile` with `verify` target + lint config named in the hub + lefthook installed, with `commit-msg` enforcing the subject grammar
 - Primary language at latest stable (or pinned older version documented as concern)
 - Every named dependency has a `.cursor/rules/*.mdc` spoke with a docs URL that was opened
 - Root `README.md` present (banner + summary + TOC + emoji headers)
@@ -446,4 +453,4 @@ the target repo.
 - Skills' hard constraints match this product
 - First actionable task is clear: `/task-1-plan T01`
 - No product source code created (that's T01's job)
-- Installer leftovers cleaned up (no `_TEMPLATE.md`, `_INTENT_TEMPLATE.md`, `verify-SEED/`, etc.)
+- Installer leftovers cleaned by `scripts/cleanup-scaffold.sh` (no `verify-SEED/`, `README-SEED.md`, `gitignore-SEED`, `EXAMPLE-domain.mdc`); `planning/phases/_TEMPLATE.md` and `_INTENT_TEMPLATE.md` kept

@@ -15,3 +15,8 @@ post-commit:
   commands:
     graphify-update:
       run: GRAPHIFY_BACKEND=none graphify update .
+
+commit-msg:
+  commands:
+    subject:
+      run: scripts/check-commit-subject.sh {1}

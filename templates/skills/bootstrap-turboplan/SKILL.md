@@ -182,7 +182,8 @@ Update `.cursor/rules/general.mdc`:
      - Scope / invariants / layout or API conventions for **this** product  
      - At least one symptom / cause / fix table skeleton (or real patterns from docs)  
      - `<!-- last-verified: YYYY-MM -->`  
-  3. Add the spoke to the hub **Routing Map** and Problem Class table.  
+  3. Add the spoke to the hub **Routing Map** (domain descriptions) and Problem
+     Class table keyed by **symptom or problem class**, not by path globs.  
   4. Summarize the same dependency for humans in `README.md` → **Dependencies & docs**
      (name, role, docs URL, link to the `.mdc` spoke).  
 
@@ -198,18 +199,16 @@ Ensure these exist and hard constraints match the product:
 
 Remove skills that only serve deleted stacks.
 
-### 4b. Clean up installer leftovers
+### 4b. Clean up installer leftovers — do this last
 
-After verify gate files are adapted to root, delete these stale seeds:
+The invocation lives in **Final cleanup**, after `.gitignore` and `README.md`
+exist. The guard is why the order matters.
 
-```bash
-rm -f planning/phases/_TEMPLATE.md
-rm -f planning/_TEMPLATE.md
-rm -f planning/phases/_INTENT_TEMPLATE.md
-rm -rf planning/verify-SEED
-rm -f planning/README-SEED.md
-rm -f planning/gitignore-SEED
-```
+The helper `scripts/cleanup-scaffold.sh` deletes a seed only once the artifact
+it seeds exists at the root, and it keeps anything it does not recognise.
+
+`planning/phases/_TEMPLATE.md` and `planning/phases/_INTENT_TEMPLATE.md` are
+**not** boilerplate — `/setup-tasks` and `/grill-me` read them. They stay.
 
 Keep `planning/checklists/`, `planning/intents/`, and `planning/spoke-seeds/`.
 
@@ -220,16 +219,21 @@ Keep `planning/checklists/`, `planning/intents/`, and `planning/spoke-seeds/`.
 2. **Ship the verify gate at project root** (adapt seeds; do not leave them only
    under `planning/`):
    - Prefer pack seeds: `templates/seeds/verify/` (after install:
-     `planning/verify-SEED/`) — `Makefile`, `lefthook.yml`, `golangci.yml`,
-     `graphifyignore` → root as `Makefile`, `lefthook.yml`, `.golangci.yml`
-     (rename for Go), and `.graphifyignore`.  
+     `planning/verify-SEED/`) — `Makefile`, `lefthook.yml`,
+     `check-commit-subject.sh`, `golangci.yml`, `graphifyignore` → root as
+     `Makefile`, `lefthook.yml`, `scripts/check-commit-subject.sh` (`chmod +x`),
+     `.golangci.yml` (rename for Go), and `.graphifyignore`. Create `scripts/`
+     if missing.  
    - Root **`Makefile`** must expose **`verify`** that runs **lint + test**
      (+ build when applicable). Document `make verify` and `make install-hooks`
      in hub Build & Run **and** README.  
    - Root **`lefthook.yml`**: pre-commit → `make verify` (not ad-hoc partial checks).
-     Post-commit runs `GRAPHIFY_BACKEND=none graphify update .`. Do not install
-     Graphify's own git hooks. A missing `graphify` binary makes that hook red
-     and does not undo the commit. The binary must be on the PATH lefthook uses.  
+     Post-commit runs `GRAPHIFY_BACKEND=none graphify update .`. **`commit-msg`**
+     runs `scripts/check-commit-subject.sh` — that hook **is** the commit
+     grammar; name the regex once in hub **Commit messages** and do not repeat
+     it across skills. Do not install Graphify's own git hooks. A missing
+     `graphify` binary makes the post-commit hook red and does not undo the
+     commit. The binary must be on the PATH lefthook uses.  
    - Stack lint config (Go: **`.golangci.yml`**). Adapt if non-Go; do not skip.
    - If `command -v graphify` fails, install the free local CLI before
      finishing. PyPI package `graphifyy`, command `graphify`. Try, in order,
@@ -252,8 +256,10 @@ Keep `planning/checklists/`, `planning/intents/`, and `planning/spoke-seeds/`.
    Adapt package paths (`MAIN_PKG`) to the real `cmd/` layout.  
 4. Run **`lefthook install`** (or `make install-hooks`) so hooks are active in
    this clone.  
-5. Bootstrap AC **fails** if any of these files are missing, if `verify` target is not
-   lint+test(+build), or if hooks are not installed / do not invoke verify.
+5. Bootstrap AC **fails** if any of these files are missing (including
+   `scripts/check-commit-subject.sh`), if `verify` target is not
+   lint+test(+build), or if hooks are not installed / do not invoke verify and
+   `commit-msg`.
    **Do not require `make verify` to pass** — the repo has no source code yet.
    T01 creates the skeleton; verify first passes in T01.  
 6. `/task-2-execute` and `/task-3-complete` must **hard-abort** when this tooling
@@ -357,6 +363,23 @@ README that contradicts the new goal. Keep factual content that still applies.
 aligned (execute/complete/dialectic should update human docs when the story for
 humans changed — not only `.mdc` files).
 
+### Final cleanup — remove the seed scaffolding (step 4b)
+
+Run this **last**, after the verify gate, `.gitignore`, `README.md`, and the
+product spokes exist. Every root artifact it checks for is present by now.
+
+```bash
+mkdir -p scripts
+cp planning/verify-SEED/cleanup-scaffold.sh scripts/cleanup-scaffold.sh
+chmod +x scripts/cleanup-scaffold.sh
+scripts/cleanup-scaffold.sh
+```
+
+It removes `planning/verify-SEED/`, `planning/README-SEED.md`,
+`planning/gitignore-SEED`, and `.cursor/rules/EXAMPLE-domain.mdc`. Report every
+line it prints as `kept`; a kept seed still has work to do, and a kept seed is
+not an error. Running it before the artifacts exist is a no-op, so rerun it.
+
 ### 7. Self-check
 
 - [ ] Domain Routing Map lists domain and dependency spokes only
@@ -385,9 +408,11 @@ humans changed — not only `.mdc` files).
 - [ ] Confirmed intent file at `planning/intents/F01.md`; `{{QUALITY_BAR}}` filled in the hub
 - [ ] INDEX header has slice shape; every row has Feature `F01` and a stub
 - [ ] Hub still has Definition of Done, Commit messages (machine check), and Irreversible steps
+- [ ] Root `scripts/check-commit-subject.sh` present and executable; `lefthook.yml` has `commit-msg`
+- [ ] Every rule bootstrap wrote names its destination (linter, hook, test, prose); hook- or lint-enforceable rules are installed as tooling, not prose only
 - [ ] `planning/checklists/definition-of-done.md`, `security.md`, and `observability.md` present
 - [ ] No product source for the chosen stack (Go: no `cmd/`, `internal/`, `pkg/`, `migrations/`)
-- [ ] Installer leftovers cleaned (no `_TEMPLATE.md`, `_INTENT_TEMPLATE.md`, `verify-SEED/`, `README-SEED.md`, `gitignore-SEED`)
+- [ ] Installer leftovers cleaned by `scripts/cleanup-scaffold.sh` (no `verify-SEED/`, `README-SEED.md`, `gitignore-SEED`, `EXAMPLE-domain.mdc`); `planning/phases/_TEMPLATE.md` and `_INTENT_TEMPLATE.md` kept
 - [ ] T01 is the skeleton; after T01, `make verify` passes
 - [ ] `setup-tasks` skill present in `.cursor/skills/` and listed in the hub skills inventory  
 
@@ -419,7 +444,7 @@ humans changed — not only `.mdc` files).
 - git: initialized | already present
 - Makefile verify: present → `make verify` (= lint + test + build); Go also has `build-all`
 - lint config: .golangci.yml | <stack> | MISSING (fail)
-- lefthook: configured + installed → pre-commit runs make verify; post-commit runs `GRAPHIFY_BACKEND=none graphify update .`
+- lefthook: configured + installed → pre-commit runs make verify; post-commit runs `GRAPHIFY_BACKEND=none graphify update .`; commit-msg enforces `Fnn Tnn Sn`
 - graphify CLI: installed (`command -v` path) | install failed (concern; name the installer errors)
 - .graphifyignore: present
 - seeds: `templates/seeds/` → `planning/*-SEED*` → adapted to root
@@ -475,6 +500,7 @@ Please confirm architecture + layer order + README before /task-1-plan T01.
 - A spoke whose Docs URL was not opened
 - `{{QUALITY_BAR}}` left unsubstituted
 - Checklists deleted as “installer leftovers”
+- `_TEMPLATE.md` or `_INTENT_TEMPLATE.md` deleted because it looked like boilerplate — `/setup-tasks` and `/grill-me` read them
 
 ## Under pressure
 

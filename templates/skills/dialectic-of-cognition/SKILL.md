@@ -54,6 +54,7 @@ Encode, when the destination is a recognition row:
 - A boundary sits with the entry it bounds.
 - A `Makefile` target or a path the agent can open is a pointer, not a restated paragraph.
 - The gotcha no config confesses stays written out.
+- Apply the hub **prose quality** test in the `turboplan:disposition-principle` block before encoding prose.
 - A hard guard stays next to the action it protects: encode a class that passes the gate, and do not fabricate; propose a deletion, and wait for a yes; leave `debug.mdc`, `review.mdc`, and `decisions.mdc` closed during capture.
 
 Mode A uses the class gate. Mode B may name files, routes, and components. There is no Mode C.
