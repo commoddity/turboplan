@@ -81,7 +81,7 @@ greenfield work, where nothing is settled yet. Then:
 - **New project** → `/bootstrap-turboplan`, which reads that intent and turns it into rules + phases.
 - **New feature** → `/setup-tasks`, which reads the new intent plus current rules and INDEX, then appends phase stubs without disturbing existing infrastructure.
 
-Plans will be **handoff-ready** for a lesser execute agent (see hub [Model split](#model-split)).
+Plans will be **handoff-ready** for a lesser execute agent (see hub "[Model split](#model-split)").
 Only flag large-model execute when the task is exceptionally hard.
 
 Execute commits each green slice **locally** on the task branch. The subject is one line:
