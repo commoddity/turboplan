@@ -312,8 +312,9 @@ per task.
 
 `./scripts/validate-skills.sh` checks that every skill has rationalizations,
 red flags, an evidence checklist, and an under-pressure section, and that the
-commit machine check is present in the hub, the work-loop skills, and these
-docs. It checks structure. It does not execute a model. Run it after editing
+commit machine check is present in the hub, the `check-commit-subject.sh`
+seed matches it, and `lefthook.yml` wires `commit-msg`. Pack docs may still
+repeat the grammar for humans. It checks structure. It does not execute a model. Run it after editing
 skills. `/audit-rules`, on an installed project, checks the same headings
 against the tree.
 
@@ -446,4 +447,4 @@ the target repo.
 - Skills' hard constraints match this product
 - First actionable task is clear: `/task-1-plan T01`
 - No product source code created (that's T01's job)
-- Installer leftovers cleaned up (no `_TEMPLATE.md`, `_INTENT_TEMPLATE.md`, `verify-SEED/`, etc.)
+- Installer leftovers cleaned by `scripts/cleanup-scaffold.sh` (no `verify-SEED/`, `README-SEED.md`, `gitignore-SEED`, `EXAMPLE-domain.mdc`); `planning/phases/_TEMPLATE.md` and `_INTENT_TEMPLATE.md` kept

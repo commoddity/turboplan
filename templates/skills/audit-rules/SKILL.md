@@ -51,7 +51,7 @@ Extract from every skill: frontmatter, path refs, tool allowances.
   (four sections), **Project Architecture**, **Delivery Principles**,
   **Definition of Done**, **Commit messages**, **Irreversible steps**, and
   **Rule Maintenance** steps **0–7**. If bootstrap stripped these → `MISSING`
-- **Commit subjects:** execute and complete forbid `git add -A` and never use it as a step. Mentioning the phrase in a “do not” list is expected. Execute commits locally and does not push. Complete pushes. Both contain the machine check `^F[0-9]{2,} T[0-9]{2,} S[1-9][0-9]* [A-Z][^.!?]*\.$`.
+- **Commit subjects:** execute and complete forbid `git add -A` and never use it as a step. Mentioning the phrase in a “do not” list is expected. Execute commits locally and does not push. Complete pushes. Root `lefthook.yml` has `commit-msg` → `scripts/check-commit-subject.sh`. The grammar regex is named once in hub **Commit messages**; repeating it per skill is `DUPLICATE`. Missing hook or script → `BROKEN`.
 - **Intent:** `planning/intents/` exists. A missing `Fnn.md` before `/grill-me`
   is `PENDING_SCAFFOLD`. Grill’s skill requires an explicit yes before writing
   one
@@ -60,8 +60,9 @@ Extract from every skill: frontmatter, path refs, tool allowances.
 - **Skill anatomy:** every `.cursor/skills/*/SKILL.md` has `## Common rationalizations`,
   `## Red flags`, `## Verification`, and `## Under pressure`
 - **Hooks:** lefthook (or the runner named in the hub) present and wired to
-  lint+test; root `Makefile` with `verify`; the lint config named in the hub
-  is present. Go projects: `.golangci.yml`. Flag absence as `BROKEN`
+  lint+test; root `Makefile` with `verify`; `commit-msg` enforces commit
+  subjects via `scripts/check-commit-subject.sh`; the lint config named in the
+  hub is present. Go projects: `.golangci.yml`. Flag absence as `BROKEN`
   (execute/complete must hard-abort)
 - **Complete skill:** `/task-3-complete` documents push-by-default, `--no-push`,
   the definition of done, and mandatory Manual test / Nothing to test
@@ -81,6 +82,12 @@ Extract from every skill: frontmatter, path refs, tool allowances.
   with a note. Do not delete it. Do not flag a missing committed `graphify-out/`.
   Its absence from git is correct. A graph edge is not evidence that a latent
   bug still applies.
+- **Prose quality** (hub `turboplan:disposition-principle` block): flag lines as
+  `RESTATES_COMMAND` (repeats a Makefile target or manifest pin the agent can
+  open), `NO_OP` (deleting it changes no behaviour), `HEDGE` (`should`, `be
+  careful`, `make sure`), or `DUPLICATE` (same fact in another file). Do not
+  flag keep-class lines: a measured number, a returning failure, a choice
+  against the obvious shape, or a `Docs:` URL.
 
 ## Phase 4 — Contradictions
 
@@ -92,7 +99,7 @@ New packages/domains with no spoke; missing skills for repeated workflows.
 
 ## Output format
 
-Use severity table: `BROKEN` | `PENDING_SCAFFOLD` | `STALE` | `MISSING` | `CONTRADICTION` | `GAP`.
+Use severity table: `BROKEN` | `PENDING_SCAFFOLD` | `STALE` | `MISSING` | `CONTRADICTION` | `GAP` | `RESTATES_COMMAND` | `NO_OP` | `HEDGE` | `DUPLICATE`.
 
 End with counts summary.
 
@@ -111,6 +118,7 @@ End with counts summary.
 - Calling a latent bug “still open” or “fixed”
 - Treating an empty `planning/intents/` before grill as `BROKEN`
 - Ignoring an execute or complete skill that tells the agent to run `git add -A`
+- Marking a keep-class line (measured number, returning failure, named choice against the obvious shape, `Docs:` URL) as `NO_OP`
 
 ## Under pressure
 
@@ -120,7 +128,7 @@ End with counts summary.
 ## Verification
 
 - [ ] Every rule and skill was inventoried
-- [ ] Severity table uses only `BROKEN`, `PENDING_SCAFFOLD`, `STALE`, `MISSING`, `CONTRADICTION`, `GAP`
+- [ ] Severity table uses only the severities listed in Output format
 - [ ] No file was modified
 - [ ] Counts summary is present
 
