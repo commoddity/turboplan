@@ -10,10 +10,12 @@ Long-horizon projects fail with coding agents when:
 
 - Rules describe a **different product** than the one being built (stale fork residue)
 - Work is one giant prompt instead of **ordered, verifiable layers**
-- There is no **close-out ritual** (learnings → rules, INDEX update, downstream sync)
+- A close-out writes the lesson as a paragraph, and the next session can skip it
 
 Turboplan is a portable operating system for agents: adapt rules to the goal,
-slice the goal into phases, and loop plan → execute → complete until done.
+slice the goal into phases, and loop plan → execute → complete. A lesson that
+a machine can refuse is written into `scripts/checks/`, the lint config, or a
+hook before anyone writes a rule.
 
 ---
 
@@ -34,7 +36,7 @@ flowchart TD
     GR --> B{New project?}
     B -->|Yes| C[bootstrap-turboplan]
     B -->|No| D[setup-tasks]
-    C --> E["INDEX.md + rules + skills"]
+    C --> E["INDEX + verify gate + rules"]
     D --> E
     E --> F["task-1-plan TXX"]
     F --> G["task-2-execute TXX"]
@@ -46,9 +48,27 @@ flowchart TD
 
 ---
 
+## 🛑 Where a lesson lands
+
+`/dialectic-of-cognition` picks the first row that can refuse the miss. It writes that row in the same session.
+
+| What can refuse the miss | Where it is written | What “done” means |
+| --- | --- | --- |
+| The next `make verify` | `scripts/checks/<rule>.sh` | The check was seen failing, then passing. The message has `fix:`. The Makefile is not edited. |
+| A linter | The lint config | Measured first. The finding count is in the commit that enables it. |
+| A command that must not run | Lefthook, or `.cursor/hooks.json` → `scripts/guard-shell.sh` | The hook refuses the command and allows a mention of the same words. |
+| A specified behavior | A test | The test failed before the production edit. |
+| Nothing in the rows above | One symptom / cause / fix row in the spoke that owns the path | The class is statable without a file, function, or endpoint. |
+
+A new `.mdc` paragraph is that last row. Day one already ships two checks and two hooks: `scripts/checks/check-comments.sh`, `scripts/checks/check-index.sh`, lefthook `commit-msg`, and the shell guard. A new project’s comment check scans the whole tree. An upgrade keeps the same check in ratchet mode, so legacy comments stay and a new one fails.
+
+---
+
 ## 🏛️ Three pillars
 
 ### 1. 🧭 Agent rules (hub → spoke)
+
+Spokes route the agent and hold the last row of the table above. They do not replace `scripts/checks/` or a hook.
 
 One always-on hub routes agents to domain-specific spokes. No duplicated rules trees.
 
@@ -346,29 +366,18 @@ Each task must answer: **How do we know this slice works without the next one?**
 
 ## 🌱 Rule maintenance (self-evolving)
 
-Rules improve over time through the dialectic of cognition:
+A lesson returns to the repo as a refusal. The order is the table in **Where a lesson lands**.
 
 > *From the particular to the general, then from the general to the particular.*
 
-The hub carries the full Rule Maintenance procedure (steps 0–7). Summary:
-
-1. **Abort gate** — a recognition class must be statable without a specific file or function. A map entry may name files, routes, and components.
-2. **Particular → general** — extract the problem *class*, not the instance
-3. **Encode** — symptom / cause / fix table + `<!-- last-verified: YYYY-MM -->`
-4. **Verify** — would a cold-read AI recognize and apply it?
-5. **Contradictions / dedupe / decay / split** — rules stay alive
-
 Harness: `/dialectic-of-cognition` (also run from `/task-3-complete`).
 
-Disposition runs before Modes A and B. One candidate gets one destination:
+1. **Write the check, the lint entry, or the hook** when any of those can refuse the miss. Copy `scripts/checks/TEMPLATE.sh`, prove the check fails on the real mistake, print `fix:`, and re-run `make verify`. A linter is enabled only after a measurement, with the finding count in that commit.
+2. **Write a symptom / cause / fix row** when the table’s last row is the one that fits. The class must be statable without a specific file or function. Stamp `<!-- last-verified: YYYY-MM -->`. A cold read must be enough to spot the symptom and apply the fix.
+3. **A pointer, a reviewer note, or a deletion** is proposed and waits for a yes. A map entry may name files, routes, and components.
+4. **Prose that remains** is an imperative or a named failure mode. It restates no openable command, pin, or path.
 
-- A mistake `make verify`, lefthook, or a test can refuse becomes a check, written in this session under `scripts/checks/`. Copy the template, prove the check fails on the real mistake, name the fix, and re-run `make verify`. No Makefile edit. The check's failure text names what to change.
-- A slow file search becomes one pointer in the spoke whose globs already cover that path.
-- A failure the next agent must recognize from symptoms becomes a symptom / cause / fix row.
-- A judgment for a reviewer, an access note, or a deletion is proposed and waits for a yes.
-- Prose that survives is an imperative or a named failure mode. It restates no openable command, pin, or path, and it keeps a measured limit, a returning failure, a named choice against the obvious shape, or a `Docs:` URL.
-
-Mode A writes the class. Mode B may name files, routes, and components when the architecture map changed. There is no third mode. If nothing qualifies, the result is still one line: "Nothing to capture — session was routine."
+Mode A writes that last-row class. Mode B may name files when the architecture map changed. There is no third mode. If nothing qualifies, the result is still one line: "Nothing to capture — session was routine." The hub’s Rule Maintenance steps 0–7 are the long form of step 2. They are not the first move.
 
 ### Local code graph
 

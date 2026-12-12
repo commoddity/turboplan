@@ -11,7 +11,7 @@ It allows planning and execution of complex software engineering features using 
 - 🎯 **Context before code** — the agent refuses to build without a goal, scope, and constraints
 - 🏗️ **Build in phases** — `plan → execute → complete`, one verifiable layer at a time
 - 🤖 **Subagents do the legwork** — explorers, reviewers, and verifiers work in parallel; the parent keeps design
-- ♻️ **Evolve as you learn** — a repeated miss becomes a check in `scripts/checks/`, a pointer, or a problem class
+- ♻️ **Evolve as you learn** — a repeated miss becomes a check, a lint ban, or a hook. A problem class in a rule is what a machine cannot refuse.
 - 🔎 **Local code graph** — a free on-machine index of product source; rules stay the authority
 - 🧩 **Product-agnostic** — no sample product bundled; adapts to your stack
 
@@ -211,22 +211,23 @@ Where "large", "medium", and "small" appear throughout the docs, they refer to:
 
 > *From the particular to the general, then from the general to the particular.*
 
-In agent terms:
+In agent terms, a miss lands in the first row that can refuse it:
 
-1. **Particular → general** — A concrete bug or change (symptoms, failed attempts, docs consulted) is abstracted into a **problem class**, not a one-off anecdote.
-2. **General → particular** — That class is written into the matching `.mdc` rule (symptom / cause / fix), so the next session can recognize and act without rediscovering it.
-3. **Verify in practice** — A cold read of the new entry must be enough to spot the symptom and apply the fix. If not, refine until practice would confirm it.
+| What can refuse the miss | Where it is written |
+| --- | --- |
+| `make verify` can fail the next run | `scripts/checks/<rule>.sh`. Copy the template, prove the check fails, name the `fix:`, re-run `make verify`. |
+| A linter already knows the shape | The lint config, after a measurement. The finding count goes in the commit that enables it. |
+| A command must not run | Lefthook, or `.cursor/hooks.json` → `scripts/guard-shell.sh`. |
+| A specified behavior can be wrong | A test that failed before the production edit. |
+| None of those | One symptom / cause / fix row in the spoke that owns the path. |
 
-Abort gate before encoding: a recognition class must be statable without a specific file, function, class, variable, or endpoint. A map entry may name files, routes, and components.
+A paragraph in `.cursor/rules/` is the last row. The abort gate still applies to that row: a recognition class must be statable without a specific file, function, class, variable, or endpoint. A map entry may name files, routes, and components.
 
 ### Guidelines
 
-Installed projects do not treat `.cursor/rules/` as a frozen style guide.
-They treat it as a **living knowledge base** produced by working on the stack —
-updated deliberately after hard sessions via `/dialectic-of-cognition` (also run
-from `/task-3-complete`). Principles live in the hub
+Installed projects keep two stores. The one that changes behavior on the next run is the verify gate: `scripts/checks/`, the lint config, lefthook, and `.cursor/hooks.json`. `/dialectic-of-cognition` (also run from `/task-3-complete`) writes into that gate in the same session. `.cursor/rules/` holds what the gate cannot refuse. The hub
 `[templates/rules/general.mdc](templates/rules/general.mdc)` → Rule Maintenance
-(and the project's installed copy); the skill is only the operational harness.
+is the procedure; the skill is the harness.
 
 The hub also carries always-on cores that dialectic does **not** replace:
 
@@ -261,23 +262,23 @@ Mapped onto this workflow:
 | Idea from *On Practice*                                                                                     | How it shows up here                                                                                           |
 | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Knowledge begins in **practice** (contact with the thing); perceptual → rational                            | Hard debugging, failed attempts, and real code changes are the "perceptual" material — not invented principles |
-| Rational knowledge grasps **essence / internal relations**, not isolated incidents                          | Encode a **problem class** (root-cause pattern), discard session-only noise                                    |
-| Theory must **return to practice**; practice is the criterion of truth                                      | New rule entries must pass the cold-read check; stale entries decay or get struck                              |
+| Rational knowledge grasps **essence / internal relations**, not isolated incidents                          | A check, a lint ban, or a hook refuses the class. A symptom row is the remainder.                              |
+| Theory must **return to practice**; practice is the criterion of truth                                      | `make verify` runs the new check. A rule entry that no check can cover still has to pass a cold read.          |
 | Oppose **dogmatism** (formulas without practice) and **empiricism** (fragmentary experience without theory) | Don't paste bookish rules that never matched this codebase; don't leave one-off fixes only in chat history     |
-| *Practice, knowledge, again practice, and again knowledge* — an ascending spiral                            | Rules improve session by session; `/dialectic-of-cognition` is the deliberate turn of that spiral              |
+| *Practice, knowledge, again practice, and again knowledge* — an ascending spiral                            | Each session adds a check or a hook. `/dialectic-of-cognition` is the turn of that spiral.                     |
 
 Closing line of the essay (the spiral of cognition):
 
 > Discover the truth through practice, and again through practice verify and develop the truth. … Practice, knowledge, again practice, and again knowledge. This form repeats itself in endless cycles, and with each cycle the content of practice and knowledge rises to a higher level.
 
-That is the philosophical warrant for treating `.cursor/rules/` as a **material product of work on a stack** — not a static style guide dropped from outside.
+That is the warrant for treating the verify gate as a product of work on the stack. A check written after a real miss is practice returning as a refusal. A rule file is the remainder.
 
 ### 🧰 What `/dialectic-of-cognition` does (summary)
 
 Authority: Rule Maintenance in the installed `general.mdc`. Invoke manually after non-trivial sessions; `/task-3-complete` runs it as part of close-out.
 
-- **Disposition** — Before Mode A, choose one destination. A mistake `make verify` can catch becomes a file in `scripts/checks/`, written in that session. Prove the check fails on the real mistake before it passes. The failure text names the fix. A slow search becomes one pointer in the spoke that already owns the path. A failure the next agent must recognize stays a symptom / cause / fix row. Surviving prose passes the hub's quality test: it restates no openable command, pin, or path, and it keeps measured limits, returning failures, and `Docs:` URLs.
-- **Mode A** — After qualifying debugging (>5 min, docs consulted, multiple attempts, or non-obvious root cause): extract a class that does not need a file name, then encode it.
+- **Disposition** — Before Mode A, pick the first row in the table above. Write the check, the lint entry, or the hook in this session, and paste the output where it failed. A symptom / cause / fix row is written when that table’s last row is the one that fits. Prose that survives restates no openable command, pin, or path.
+- **Mode A** — After qualifying debugging (>5 min, docs consulted, multiple attempts, or non-obvious root cause): the check, lint entry, or hook was already written in disposition. Encode a class only when the table’s last row was the one that fit.
 - **Mode B** — After structural code changes: update the map. A map entry may name files, routes, and components. It does not have to pass the class test.
 - **Shared** — Prefer refining overlapping entries over proliferating duplicates; propose a human-approved split if a rule file exceeds ~600 lines (earlier if approaching ~550); timestamp `<!-- last-verified: YYYY-MM -->`; review entries older than six months when working in that domain.
 
