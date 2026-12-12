@@ -13,6 +13,6 @@ Look at the diff for this slice:
 2. **Tests.** Behavior changes have a test that failed before the fix.
 3. **Boundaries.** When the slice accepts input, accounts, or credentials, also read `security.mdc`. Otherwise skip it.
 4. **Touched lines.** Simpler code on lines this task owns, with behavior unchanged. Ignore neighboring files.
-5. **Subject.** The commit subject matches `Fnn Tnn Sn One sentence.`
+5. **Subject.** The commit subject matches `Fnn Tnn Sn One sentence.` The staged diff is the paths that sentence names. `git add -A` is forbidden.
 
 Label each finding **blocker** or **nit**. A blocker stops the commit until fixed. A nit is a note. Do not judge how large the phase is. Do not push. Do not mark the index.

@@ -88,11 +88,14 @@ The INDEX header records **Slice shape**:
 | Next       | Following task ID                                      |
 | Layer      | Which capability layer or path this advances           |
 
+The Status column stores `✅`, never the word `Done`. `scripts/checks/check-index.sh` checks the five literals, that at most one row is `InProgress`, that every Depends-on names an earlier row, and that Next names the following row (or `—` on the last). The template draws that machine, with the completed state labelled `Done (rendered ✅)`.
+
 **T01** is always the skeleton bootstrap — minimal runnable program + verify gate passing.
 No business logic, just the scaffold that compiles and tests green.
 
 **Each stub file** (`TXX-name.md`) has: Description, Requirements, Acceptance Criteria,
-empty Execution plan (filled by `/task-1-plan`), Test Plan, Verification, Files Modified.
+empty Execution plan (filled by `/task-1-plan`), Test Plan, Verification, Files Modified,
+and a verification rung copied from the intent quality bar.
 
 ### 3. 🔁 Work loop skills
 
@@ -109,9 +112,9 @@ flowchart LR
 | `/bootstrap-turboplan`    | New project                     | Large                                                                     | Confirmed intent → rules + phases + README + verify gate + local code graph |
 | `/setup-tasks`            | New feature in existing project | Large                                                                     | Confirmed intent → new phase stubs appended to INDEX |
 | `/task-1-plan TXX`        | Before coding                   | Medium (large only for complex tasks)                                     | Reality-check; handoff-ready plan, including commit subjects |
-| `/task-2-execute TXX`     | After plan                      | Medium or small                                                           | Follow the plan; ponytail on product source; red test; local commits; `make verify`; refresh the local graph; no push |
-| `/task-3-complete TXX`    | After execute                   | Medium or small                                                           | Definition of done; disposition then dialectic; close-out commit; push (default); manual test; next branch |
-| `/dialectic-of-cognition` | End of hard sessions            | —                                                                         | Disposition, then encode a class or a map entry into spokes |
+| `/task-2-execute TXX`     | After plan                      | Medium or small                                                           | Follow the plan; ponytail on product source; red test; local commits; `make verify`; capture a runtime artifact; refresh the local graph; no push |
+| `/task-3-complete TXX`    | After execute                   | Medium or small                                                           | Definition of done; disposition then dialectic; close-out commit stages the artifact; push (default); manual test with Command, Observable, Artifact; next branch |
+| `/dialectic-of-cognition` | End of hard sessions            | —                                                                         | Disposition, then write a check or encode a class or a map entry |
 | `/audit-rules`            | Periodically                    | —                                                                         | Read-only audit of rules/skills vs tree                                           |
 
 > 💡 See [README: Model recommendations](README.md#️-model-recommendations) for which
@@ -170,7 +173,7 @@ Both `/bootstrap-turboplan` and `/setup-tasks` read a confirmed intent file
 4. **Dependencies** — named libraries, frameworks, external APIs (each becomes a rules spoke)
 5. **References** — code or docs to study (reimplement, don't vendor)
 6. **Slice shape** — horizontal layers, or vertical user paths
-7. **Quality bar** — concrete tests, latency, security, or compatibility
+7. **Quality bar** — concrete tests, latency, security, or compatibility, and a verification rung (1–4). Rung 4 names one invariant and one tool, or the bar names none.
 
 A vague one-liner means the human hasn't thought it through yet. Send them
 back to `/grill-me`.
@@ -212,7 +215,7 @@ would want if they did not have to justify it.
 **Done** = frontier empty, then a summary the human accepts with an explicit
 **yes**. “Sounds good”, “whatever you think”, and silence are not yes. The
 summary includes outcome, user, why now, success, constraint, out of scope,
-quality bar, and slice shape (horizontal layers or vertical user paths).
+quality bar (including the verification rung), and slice shape (horizontal layers or vertical user paths).
 
 That yes writes `planning/intents/Fnn.md` (`F01` for the first feature, then
 `F02`, …). The turn stops. Bootstrap or `/setup-tasks` runs only in a later
@@ -244,7 +247,9 @@ specific providers/models correspond to each size tier — these are recommendat
    PATH, refresh the code graph with `GRAPHIFY_BACKEND=none graphify update .`
    after the slice is written and before the next search. A failed refresh is
    "graph absent" or "graph stale". It is not a failed verify. Commit each green
-   slice locally on the stub branch. Do not push. Pause for an explicit yes
+   slice locally on the stub branch. When the slice has an observable surface,
+   capture the command output, log, transcript, or screenshot and leave that
+   file uncommitted for the close-out. Do not push. Pause for an explicit yes
    before auth changes, destructive migrations, deletions, payments, secrets,
    or anything `git revert` cannot undo. When verify fails: reproduce,
    localize, reduce, fix, and guard with a test.
@@ -252,9 +257,10 @@ specific providers/models correspond to each size tier — these are recommendat
 3. **Complete** (`/task-3-complete TXX`): medium or small. The harder the execution
    was, the more dialectic learning to apply. Re-verify, apply the definition
    of done, run dialectic of cognition (disposition first, then Modes A and B),
-   mark INDEX ✅, commit the close-out in the same subject format, push
-   (default; `--no-push` to skip), emit a manual test section, switch to the
-   next stub-stem branch. Do not commit `graphify-out/`.
+   mark INDEX ✅, commit the close-out in the same subject format, and stage
+   the artifact in that commit. Push (default; `--no-push` to skip). The manual
+   test section has Command, Observable, and Artifact, or `Nothing to test`
+   plus why. Switch to the next stub-stem branch. Do not commit `graphify-out/`.
 
 - One task InProgress at a time unless the human says otherwise
 - Work on `<stub-stem>` branches — never commit on `main`/`master`
@@ -282,8 +288,11 @@ Machine check:
 ```
 
 A subject that needs “and” between two capabilities is two commits. No type
-prefix, no emoji, no trailer, no `git add -A`. Stage the files the sentence
-describes.
+prefix, no emoji, no trailer. Stage the files the sentence describes.
+`scripts/guard-shell.sh`, wired from `.cursor/hooks.json`, refuses a whole-tree
+add, a skipped hook, a force-push, and an amend. The hub Safety rails name
+those commands. The skills keep one reminder each, because a session can run
+without the hook loaded.
 
 `/task-2-execute` makes these commits and does not push. `/task-3-complete`
 makes the close-out commit, then pushes. `T00` is only for a bootstrap
@@ -299,24 +308,28 @@ definition of done answers whether it is finished. Close-out requires both.
 
 The pack ships `templates/checklists/`:
 
-- `definition-of-done.md` — standing bar (verify, runtime proof, docs, commit format)
+- `definition-of-done.md` — standing bar (verify, runtime proof, docs, commit format) and the four-rung verification ladder. Rung 4 is required only when the intent names one invariant and one tool.
 - `security.md` — loaded for untrusted input, auth, or secrets
 - `observability.md` — loaded for a long-running path; otherwise “Nothing to observe” plus why
 
 Installed copies live at `planning/checklists/`. The hub keeps a short form
 so the bar is always in context. Project-specific quality targets from the
-intent file fill the hub’s quality bar. They are set once, not renegotiated
-per task.
+intent file fill the hub’s quality bar, including the verification rung. They are set once, not renegotiated
+per task. The manual test has three fields: Command, Observable, and Artifact. `Nothing to test` plus why remains valid when there is no observable surface.
 
 ## Skill integrity
 
-`./scripts/validate-skills.sh` checks that every skill has rationalizations,
-red flags, an evidence checklist, and an under-pressure section, and that the
-commit machine check is present in the hub, the `check-commit-subject.sh`
-seed matches it, and `lefthook.yml` wires `commit-msg`. Pack docs may still
-repeat the grammar for humans. It checks structure. It does not execute a model. Run it after editing
-skills. `/audit-rules`, on an installed project, checks the same headings
-against the tree.
+`./scripts/validate-skills.sh` checks structure. It does not execute a model. Run it after editing skills. Every failure prints a `fix:` line. It checks:
+
+- every skill has rationalizations, red flags, an evidence checklist, and an under-pressure section
+- the commit machine check is in the hub, `check-commit-subject.sh` matches it, and `lefthook.yml` wires `commit-msg`
+- the seed Makefile’s `verify` line names `checks`
+- the check and hook seeds exist and are executable
+- the lint seed still has its measurement gate
+- the dialectic skill names `scripts/checks/`
+- `check-index.sh` accepts `templates/phases/INDEX.md`
+
+Pack docs may still repeat the grammar for humans. `/audit-rules`, on an installed project, checks the same headings against the tree.
 
 ### Task granularity heuristics
 
@@ -349,7 +362,7 @@ Harness: `/dialectic-of-cognition` (also run from `/task-3-complete`).
 
 Disposition runs before Modes A and B. One candidate gets one destination:
 
-- A mistake `make verify`, lefthook, or a test can refuse becomes a check. The check's failure text names what to change.
+- A mistake `make verify`, lefthook, or a test can refuse becomes a check, written in this session under `scripts/checks/`. Copy the template, prove the check fails on the real mistake, name the fix, and re-run `make verify`. No Makefile edit. The check's failure text names what to change.
 - A slow file search becomes one pointer in the spoke whose globs already cover that path.
 - A failure the next agent must recognize from symptoms becomes a symptom / cause / fix row.
 - A judgment for a reviewer, an access note, or a deletion is proposed and waits for a yes.
@@ -376,7 +389,7 @@ A missing binary makes the post-commit hook red and does not undo the commit. Th
 
 An `EXTRACTED` edge is a reason to open a file. An `INFERRED` or `AMBIGUOUS` edge is a hint, not a rule. If the spoke and the edge disagree, the spoke wins.
 
-An existing Turboplan project gets the same blocks and the same ignore file from `scripts/upgrade-into.sh /absolute/path`. Do not re-run `install-into.sh`. A second upgrade prints `already at methodology 2` and refreshes the marked blocks from the pack without duplicating them, so rule text improves without touching hand-edited prose outside the markers. The same run ships `scripts/check-commit-subject.sh`, adds the `commit-msg` hook, and runs the scaffolding cleanup.
+An existing Turboplan project gets the same blocks and the same ignore file from `scripts/upgrade-into.sh /absolute/path`. Do not re-run `install-into.sh`. A second upgrade prints `already at methodology 2` and refreshes the marked blocks from the pack without duplicating them, so rule text improves without touching hand-edited prose outside the markers. The same run ships `scripts/check-commit-subject.sh`, adds the `commit-msg` hook, and runs the scaffolding cleanup. It also creates `scripts/checks/` if absent, appends the `checks` target once, creates `.cursor/hooks.json` or merges a `beforeShellExecution` entry, and ships `scripts/guard-shell.sh`. `check-comments.sh` lands in ratchet mode, so legacy comments do not fail `make verify`, and the upgrade report records the whole-tree count. `TURBOPLAN_COMMENTS=whole` is the opt-in that fails on that count. A second run changes nothing and duplicates nothing.
 
 ---
 
@@ -401,8 +414,12 @@ These are the defaults Turboplan ships in its seeds. When bootstrapping a target
 project, **replace** these with the user's actual choices — do not copy this into
 the target repo.
 
-- **Verify gate**: root `Makefile` with `verify` target (lint + test + build),
-  lint config, lefthook pre-commit → verify. A new check's failure text names the fix.
+- **Verify gate**: root `Makefile` with `verify` target (lint + test + build + `checks`),
+  lint config, lefthook pre-commit → verify. `checks` runs every `scripts/checks/*.sh`. A new check's failure text names the fix: exit 1, `<file>:<line>: <what is wrong>`, then `  fix: <the edit>`.
+- **Comment check**: `scripts/checks/check-comments.sh`. It needs `python3`, as does the index check. A new project scans the whole tree. An upgrade defaults to added lines only. Keep one doc comment of at most three lines per exported identifier, a toolchain directive, or a blank import's justification.
+- **Index check**: `scripts/checks/check-index.sh` enforces the status machine on `planning/phases/INDEX.md`.
+- **Shell guard**: `.cursor/hooks.json` runs `scripts/guard-shell.sh` before a shell command, and fails open if the guard cannot run. It matches a git command in command position, not a quoted mention.
+- **Lint bans**: a project ban is a commented slot in `.golangci.yml` until it is measured. Record the finding count in the commit that enables it. `mnd` (251 findings) and `sloglint` (15 findings, all test `DiscardHandler`s) are the examples of bans that do not land.
 - **Commit grammar**: lefthook `commit-msg` runs `scripts/check-commit-subject.sh`.
   The hub names the regex once; other files point at it.
 - **Scaffolding cleanup**: `scripts/cleanup-scaffold.sh` deletes a seed only once
@@ -418,8 +435,8 @@ the target repo.
   close-out and pushes by default (`--no-push` to skip). No commits on
   `main`/`master`. No commits outside those skills unless the human asks
   (bootstrap, if asked, uses `T00`).
-- **Manual test**: every complete emits a Manual test section (or `Nothing to test` + why)
-- **Definition of done**: close-out applies `planning/checklists/definition-of-done.md` in addition to the task’s acceptance criteria
+- **Manual test**: every complete emits Command, Observable, and Artifact (or `Nothing to test` + why). Execute captures the artifact; the close-out commit stages it with the claim.
+- **Definition of done**: close-out applies `planning/checklists/definition-of-done.md` in addition to the task’s acceptance criteria. The ladder’s fourth rung is required only when the intent names it.
 
 ---
 
@@ -441,15 +458,17 @@ the target repo.
 - Hub retains Karpathy Behavioral Guidelines + Definition of Done + Commit messages + Irreversible steps + Rule Maintenance 0–7 + Safety / Workflow Rails
 - Confirmed `planning/intents/F01.md` exists; quality bar copied into the hub
 - `planning/checklists/` present (definition of done, security, observability)
-- Git repo + root `Makefile` with `verify` target + lint config named in the hub + lefthook installed, with `commit-msg` enforcing the subject grammar
+- Git repo + root `Makefile` with `verify` (lint + test + build + checks) + lint config named in the hub + lefthook installed, with `commit-msg` enforcing the subject grammar
+- `scripts/checks/` present, including the comment check and the index check, and `.cursor/hooks.json` running `scripts/guard-shell.sh`
+- Language spoke still has the comment policy. A ban from the intent is a measured lint entry, not a paragraph.
 - Primary language at latest stable (or pinned older version documented as concern)
 - Every named dependency has a `.cursor/rules/*.mdc` spoke with a docs URL that was opened
 - Root `README.md` present (banner + summary + TOC + emoji headers)
 - Root `.gitignore` covers secrets, `tmp/`, `graphify-out/`, and stack artifacts
 - Root `.graphifyignore` is present. `graphify` is on PATH, or the failed install attempts are listed as a concern
 - Domain Routing Map lists domain and dependency spokes; the craft table lists only file spokes that still exist; moment spokes are in neither table
-- `planning/phases/INDEX.md` has ordered tasks with Feature, Depends-on, Next, and slice shape
-- Every INDEX row has a stub file with acceptance criteria and a commits table
+- `planning/phases/INDEX.md` has ordered tasks with Feature, Depends-on, Next, and slice shape, and `check-index.sh` accepts it
+- Every INDEX row has a stub file with acceptance criteria, a verification rung, and a commits table
 - Skills' hard constraints match this product
 - First actionable task is clear: `/task-1-plan T01`
 - No product source code created (that's T01's job)

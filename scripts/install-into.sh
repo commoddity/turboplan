@@ -111,6 +111,7 @@ ${BOLD}What it does${RST}
   📎  Copies ${DIM}templates/spoke-seeds/${RST}        →  ${DIM}planning/spoke-seeds/${RST}
   🌱  Copies ${DIM}templates/seeds/${RST}              →  ${DIM}planning/*-SEED${RST}
        (readme · gitignore · verify → Makefile / lefthook / golangci)
+       (checks → scripts/checks · hooks → .cursor/hooks.json)
 
 ${BOLD}Then${RST}
   Open the project and run ${MAG}/bootstrap-turboplan${RST} with your goal.
@@ -144,6 +145,12 @@ done
 [[ -f "${PACK_ROOT}/templates/seeds/verify/check-commit-subject.sh" ]] || die "verify check-commit-subject missing"
 [[ -f "${PACK_ROOT}/templates/seeds/verify/cleanup-scaffold.sh" ]] || die "verify cleanup-scaffold missing"
 [[ -f "${PACK_ROOT}/templates/seeds/verify/graphifyignore" ]] || die "verify graphifyignore missing"
+[[ -f "${PACK_ROOT}/templates/seeds/checks/TEMPLATE.sh" ]] || die "checks TEMPLATE.sh missing"
+[[ -f "${PACK_ROOT}/templates/seeds/checks/README.md" ]] || die "checks README missing"
+[[ -f "${PACK_ROOT}/templates/seeds/checks/check-comments.sh" ]] || die "check-comments missing"
+[[ -f "${PACK_ROOT}/templates/seeds/checks/check-index.sh" ]] || die "check-index missing"
+[[ -f "${PACK_ROOT}/templates/seeds/hooks/hooks.json" ]] || die "hooks.json seed missing"
+[[ -f "${PACK_ROOT}/templates/seeds/hooks/guard-shell.sh" ]] || die "guard-shell.sh missing"
 
 # Refuse to install into the pack itself by accident
 if [[ "$(cd "${TARGET}" && pwd)" == "${PACK_ROOT}" ]]; then
@@ -243,10 +250,19 @@ cp "${PACK_ROOT}/templates/seeds/verify/graphifyignore" "${TARGET}/planning/veri
 if [[ -f "${PACK_ROOT}/templates/seeds/verify/golangci.yml" ]]; then
   cp "${PACK_ROOT}/templates/seeds/verify/golangci.yml" "${TARGET}/planning/verify-SEED/golangci.yml"
 fi
+cp "${PACK_ROOT}/templates/seeds/checks/TEMPLATE.sh" "${TARGET}/planning/verify-SEED/TEMPLATE.sh"
+cp "${PACK_ROOT}/templates/seeds/checks/README.md" "${TARGET}/planning/verify-SEED/checks-README.md"
+cp "${PACK_ROOT}/templates/seeds/checks/check-comments.sh" "${TARGET}/planning/verify-SEED/check-comments.sh"
+chmod +x "${TARGET}/planning/verify-SEED/check-comments.sh"
+cp "${PACK_ROOT}/templates/seeds/checks/check-index.sh" "${TARGET}/planning/verify-SEED/check-index.sh"
+chmod +x "${TARGET}/planning/verify-SEED/check-index.sh"
+cp "${PACK_ROOT}/templates/seeds/hooks/hooks.json" "${TARGET}/planning/verify-SEED/hooks.json"
+cp "${PACK_ROOT}/templates/seeds/hooks/guard-shell.sh" "${TARGET}/planning/verify-SEED/guard-shell.sh"
+chmod +x "${TARGET}/planning/verify-SEED/guard-shell.sh"
 sleep 2.8
 STEP=$((STEP + 1))
 spin_stop
-step_done "${STEP}" "${TOTAL_STEPS}" "🧪" "Verify tooling" "Makefile / lefthook / golangci / graphifyignore"
+step_done "${STEP}" "${TOTAL_STEPS}" "🧪" "Verify tooling" "Makefile / lefthook / checks / hooks / golangci"
 
 # --- finale (wizard-style framed summary) -------------------------------------
 echo
@@ -271,6 +287,9 @@ printf '    %s\n' "${DIM}test -f ${TARGET}/planning/verify-SEED/Makefile && echo
 printf '    %s\n' "${DIM}test -f ${TARGET}/planning/verify-SEED/cleanup-scaffold.sh && echo cleanup seed ok${RST}"
 printf '    %s\n' "${DIM}test -f ${TARGET}/planning/verify-SEED/check-commit-subject.sh && echo commit-subject check ok${RST}"
 printf '    %s\n' "${DIM}test -f ${TARGET}/planning/verify-SEED/graphifyignore && echo graphifyignore ok${RST}"
+printf '    %s\n' "${DIM}test -f ${TARGET}/planning/verify-SEED/TEMPLATE.sh && echo checks template ok${RST}"
+printf '    %s\n' "${DIM}test -x ${TARGET}/planning/verify-SEED/guard-shell.sh && echo shell guard ok${RST}"
+printf '    %s\n' "${DIM}test -f ${TARGET}/planning/verify-SEED/hooks.json && echo hooks seed ok${RST}"
 printf '    %s\n' "${DIM}test -f ${TARGET}/planning/checklists/definition-of-done.md && echo checklists ok${RST}"
 printf '    %s\n' "${DIM}test -f ${TARGET}/planning/phases/_INTENT_TEMPLATE.md && echo intent template ok${RST}"
 printf '    %s\n' "${DIM}test -f ${TARGET}/planning/spoke-seeds/deprecation.mdc && echo spoke seed ok${RST}"

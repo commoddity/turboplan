@@ -45,7 +45,7 @@ a green close-out on that offer.
 4. Re-run **`make verify`** before marking complete or committing. Lint
    failures block close-out.
 5. **Verify tooling presence (hard abort).** Same bar as execute: root
-   `Makefile` `verify` (lint + test, plus build when wired), the hook runner
+   `Makefile` `verify` (lint + test, plus build and checks when wired), the hook runner
    the hub names (`lefthook.yml` by default) invoking that verify, and the
    lint config named in the hub (Go: `.golangci.yml`). Missing toolchain:
    stop. Do not mark ✅, commit, or push.
@@ -67,8 +67,8 @@ a green close-out on that offer.
 8. **Push by default** after the close-out commit (`git push -u origin HEAD`
    when no upstream). Skip push only with **`--no-push`**, or when `origin`
    is missing (say so; do not invent a remote).
-9. Close-out includes a **Manual test** section, or **`Nothing to test`** with
-   a reason.
+9. Close-out includes a **Manual test** section with Command, Observable, and
+   Artifact, or **`Nothing to test`** with a reason.
 10. Do not commit on `main` or `master`.
 
 ## Branch naming
@@ -156,8 +156,8 @@ the Commits table and in `git log --format=%s`.
 1. Task file Status → `Done`. Fill **Learnings**.
 2. INDEX Status → **`✅`**
 3. Status History on both
-4. Fill **Manual test** (see step 9) before the close-out commit so the
-   section is in the commit
+4. Fill **Manual test** (see step 10) before the close-out commit, and stage
+   the artifact captured during execute in that same commit.
 
 ### 8. Close-out commit
 
@@ -172,7 +172,7 @@ the Commits table and in `git log --format=%s`.
 
 ```bash
 git add -- planning/phases/<this-task>.md planning/phases/INDEX.md
-# plus any rule, README, or later-stub paths this skill actually changed
+# plus the manual-test artifact, and any rule, README, or later-stub paths this skill actually changed
 git commit -m "$(cat <<'EOF'
 F01 T04 S4 Record close-out for the tunnel supervisor.
 EOF
@@ -196,8 +196,16 @@ Never `--force`.
 
 ### 10. Manual test
 
-Commands the human can run. Include how to start, an example invocation, and
-what success looks like. When the task is unreachable without later work:
+```text
+### Manual test
+- Command: <the one command that drives the change>
+- Observable: <what the operator sees when it works, and when it does not>
+- Artifact: <path to the screenshot, log, transcript or assertion output, or "none, and why this change has no observable surface">
+```
+
+`Nothing to test` survives when a pure library or a one-shot CLI has no
+observable surface. The reason replaces the three fields. Do not invent an
+artifact. When the task is unreachable without later work:
 
 ```text
 Nothing to test — <one sentence why>
@@ -232,7 +240,9 @@ TXX → ✅
 - Push: pushed to origin | skipped (--no-push) | skipped (no origin)
 - Now on: <next-stub-stem>
 ### Manual test
-…
+- Command: …
+- Observable: …
+- Artifact: …
 ### Next
 /task-1-plan TYY
 ```
@@ -246,7 +256,7 @@ TXX → ✅
 - Close out with the verify toolchain missing
 - Push from a skill other than this one
 - Force-push
-- Use `git add -A`
+- Stage the whole tree
 - Omit manual test
 - Use a commit subject that fails the machine check
 
@@ -256,7 +266,7 @@ TXX → ✅
 | ------ | --------------- |
 | “Dialectic can wait; the diff is the record.” | Chat is not a spoke. Run dialectic. Encode or say the session was routine. |
 | “Tests passed, so it is done.” | Apply `planning/checklists/definition-of-done.md`. |
-| “`git add -A` will catch the close-out.” | Stage the close-out paths. Product dirt gets its own sentence first. |
+| “Staging the whole tree will catch the close-out.” | Stage the close-out paths. Product dirt gets its own sentence first. |
 | “Execute already verified, skip make verify.” | Re-run it. Close-out can dirty the tree. |
 | “The user is in a hurry, push from here without the manual test.” | Manual test, or `Nothing to test` plus why, is part of the commit. |
 | “A free-form message explains the close-out better.” | One sentence, three identifiers, machine check. |

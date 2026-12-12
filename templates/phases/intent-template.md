@@ -32,6 +32,8 @@
 
 {{Concrete tests, latency, security, or compatibility bar. Empty slogans are unfinished.}}
 
+Verification rung: {{1-4, from the ladder in planning/checklists/definition-of-done.md. Rung 4 is optional. Name one invariant and one tool, or name none.}}
+
 ## Slice shape
 
 horizontal layers | vertical user paths

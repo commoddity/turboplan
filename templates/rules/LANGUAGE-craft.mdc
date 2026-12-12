@@ -19,6 +19,10 @@ alwaysApply: false
 2. `make verify` is the gate. Package tests alone are not.
 3. Match the style already in the file.
 
+## Comments
+
+**A comment is a claim nothing checks.** Keep one doc comment per exported identifier, at most three lines, stating what a caller may rely on that the signature does not. Keep a directive the toolchain reads, and a blank import's justification. Delete everything else: a comment inside a function body, a comment on a statement, a note about how the code got here, or a note warning about a failure mode. Encode that warning as a name, a constant, or a test before the comment goes.
+
 ## After the new test is green
 
 Simplify only lines this task touched. Leave code you cannot explain. Tests stay green. When the simplification is its own slice, it gets its own `Fnn Tnn Sn` subject. Do not fold it into a behavior commit, and do not edit neighboring files.

@@ -8,6 +8,7 @@
 **Layer**: L?
 **Behavior change**: yes | no
 **Irreversible**: yes | no
+**Verification rung**: <1-4, from the intent quality bar>
 
 ## Description
 
@@ -120,8 +121,12 @@ Subject machine check:
 
 ## Manual test (for humans)
 
-*(Filled by `/task-3-complete` — runnable commands and what to look for, or
-`Nothing to test — <why>`)*
+*(Filled by `/task-3-complete`. Command, Observable, and Artifact, or
+`Nothing to test — <why>`.)*
+
+- Command:
+- Observable:
+- Artifact:
 
 ## Learnings
 

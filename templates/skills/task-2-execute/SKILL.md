@@ -49,7 +49,7 @@ A failed `graphify update .` is "graph stale" or "graph absent". It is not a ver
    Auto-fix first. Remaining failures block the commit.
 5. **Verify tooling presence (hard abort).** Before claiming acceptance:
    - Root `Makefile` with a `verify` target that runs lint + test (+ build when
-     the Makefile wires build)
+     the Makefile wires build, + checks when the Makefile wires checks)
    - `lefthook.yml` (or the hook runner the hub names) with pre-commit invoking
      that verify
    - The lint config **named in the hub**. Go projects: `.golangci.yml`
@@ -142,6 +142,12 @@ make verify
 Missing toolchain → Status `Blocked`. Do not commit. Do not treat package
 tests as the gate.
 
+When the slice has an observable surface, capture the artifact before the
+close-out commit: the command output, log, transcript, or screenshot. Note
+the path on the task file and leave the file uncommitted. `/task-3-complete`
+stages it with the Manual test claim. A pure library or a one-shot CLI with
+no observable surface records nothing.
+
 After non-trivial edits, launch a code-reviewer and a test-runner in the
 background and fold their findings in before the commit. Tell the reviewer to
 read `.cursor/rules/review.mdc`. The parent does not read that file. When the
@@ -214,7 +220,7 @@ Acceptance passed / Blocked
 - Mark INDEX `✅`
 - Write `Done` in the INDEX Status column
 - Commit on `main` or `master`
-- Use `git add -A`
+- Stage the whole tree
 - Commit a red tree
 - Skip `make verify` because package tests passed
 - Continue an irreversible step without an explicit yes
@@ -226,7 +232,7 @@ Acceptance passed / Blocked
 | ------ | --------------- |
 | “Package tests are green, so verify passed.” | Run the presence check and `make verify`. |
 | “I’ll commit everything at close-out.” | Each green slice commits now. Close-out commits the ritual files and pushes. |
-| “`git add -A` is faster.” | Stage the files the sentence names. |
+| “Staging every path is faster.” | Stage the files the sentence names. |
 | “The failing test and a drive-by rename belong together.” | One sentence, one slice. The rename is another `S` id or a note. |
 | “The plan includes the auth change, so keep going.” | Pause. Wait for an explicit yes. |
 | “The hook failed, I’ll skip it.” | Fix the failure and make a new commit. |
@@ -235,7 +241,7 @@ Acceptance passed / Blocked
 ## Red flags
 
 - A commit subject with a second sentence, a trailer, or a `feat:` prefix
-- `git add -A` or a commit on `main`
+- A whole-tree stage, or a commit on `main`
 - More than one capability joined by “and” in the subject
 - Production code written before a behavior test was seen failing
 - `git push` in this skill

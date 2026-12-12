@@ -34,8 +34,8 @@ implement product code.
 3. Execution plan steps use `→ verify:` pairs.
 4. **Handoff fidelity.** A lesser model must be able to implement the plan
    without guessing paths or inventing design. Vague plans stay unplanned.
-5. Prefer the hub’s verify command. Plans include lint + test, and tests for
-   new behavior.
+5. Prefer the hub’s verify command. Plans include lint + test + checks, and tests for
+   new behavior. Copy the verification rung from the intent quality bar.
 6. Study references in the stub. Reimplement. Do not vendor forbidden trees.
 7. Use the stack stated in the hub. Do not switch languages or toolchains.
 8. If the task is ambiguous, stop and ask.
@@ -172,7 +172,7 @@ next: `/task-2-execute TXX`
 - Steps without `→ verify:`
 - “Add tests” with no cases
 - Commit subjects missing, or more than one sentence
-- `git add -A` in the plan
+- Whole-tree staging in the plan
 - Irreversible work with **Irreversible:** no
 - Status set to Planned while a path is still “somewhere in the repo”
 

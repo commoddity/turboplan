@@ -16,8 +16,18 @@ linters:
     - misspell
     - unconvert
     - revive
+    # A project ban belongs here, and only after it was measured.
+    # Measure first: golangci-lint run --enable-only <linter> ./...
+    # A linter that fails 251 times on day one is deleted on day three.
+    # Record the finding count in the commit that enables it.
+    # - forbidigo    # "only the config package reads the environment"
+    # - depguard     # "do not import <this module>"
 
   settings:
+    # forbidigo:
+    #   forbid:
+    #     - pattern: ^fmt\.Print(ln|f)?$
+    #       msg: use the project logger
     revive:
       rules:
         - name: blank-imports

@@ -77,23 +77,24 @@ intent file is still written so later sessions do not depend on the transcript.
    follows **Commit messages** in the hub, using task `T00`:
    `F01 T00 S1 Seed the operating files for the project.`
    Machine check: `^F[0-9]{2,} T[0-9]{2,} S[1-9][0-9]* [A-Z][^.!?]*\.$`
-   Stage named paths only. `git add -A` is forbidden. Do not push.
+   Stage named paths only. `git add -A` is forbidden. `scripts/guard-shell.sh` enforces the shell bans. Do not push.
 6. Do not implement product features. Do not create the application source
    tree. That is T01 via `/task-2-execute`.
    - In scope: root Makefile, lint config, lefthook, .gitignore, README.md,
-     .cursor/rules/*.mdc, .cursor/skills/*/SKILL.md, planning/phases/,
+     .cursor/rules/*.mdc, .cursor/skills/*/SKILL.md, .cursor/hooks.json,
+     scripts/guard-shell.sh, scripts/checks/, planning/phases/,
      planning/intents/, planning/checklists/.
    - When the user chose Go: never create `cmd/`, `internal/`, `pkg/`, or
      `migrations/`, and never run `go mod init`. T01 does that.
    - When the user chose another stack: never create that stack’s source
      roots either.  
 7. Bootstrap AC requires **git repo + verify gate files present + lefthook installed**:
-   root `Makefile` with `verify` target (lint+test+build for Go), stack lint config,
+   root `Makefile` with `verify` target (lint+test+build+checks for Go), stack lint config,
    and `lefthook install` succeeded. Seeds live under `templates/seeds/` (after install:
    `planning/verify-SEED/`).
    Seeds under `planning/` alone are **not** enough — adapted copies must land
    at repo root + hooks installed. Go Makefiles must include `lint`, `test`,
-   `build`, multi-platform `build-all`, and `verify` (= lint+test+build).
+   `build`, multi-platform `build-all`, `checks`, and `verify` (= lint+test+build+checks).
    **Do not require `make verify` to pass yet** — there is no source code.
    T01 creates the skeleton; verify passes for the first time in T01.  
 8. Use the **stack the user specified** in the technical description. Do not
@@ -154,7 +155,8 @@ Update `.cursor/rules/general.mdc`:
 - Delete obsolete  
 - Create/adapt **product domain** spokes with invariants + at least one symptom table skeleton  
 - Language craft spoke if applicable (`go.mdc`, etc.). Rename
-  `LANGUAGE-craft.mdc` to that file and keep **After the new test is green**.
+  `LANGUAGE-craft.mdc` to that file and keep **After the new test is green**
+  and **Comments**.
 - **File-craft spokes** ship with the installer and start as templates.
   Set real globs, or delete the file **and** its craft-table row:
   - `security.mdc` — keep when the product accepts input, accounts, or stored
@@ -225,8 +227,21 @@ Keep `planning/checklists/`, `planning/intents/`, and `planning/spoke-seeds/`.
      `.golangci.yml` (rename for Go), and `.graphifyignore`. Create `scripts/`
      if missing.  
    - Root **`Makefile`** must expose **`verify`** that runs **lint + test**
-     (+ build when applicable). Document `make verify` and `make install-hooks`
-     in hub Build & Run **and** README.  
+     (+ build when applicable) **+ checks**. Document `make verify` and `make install-hooks`
+     in hub Build & Run **and** README.
+   - Create `scripts/checks/`. From `planning/verify-SEED/` copy `TEMPLATE.sh` to
+     `scripts/checks/README.sh.txt` (the `.txt` suffix keeps it out of the `*.sh`
+     glob). Copy `checks-README.md` to `scripts/checks/README.md`. Copy
+     `check-comments.sh` and `check-index.sh` into `scripts/checks/` and `chmod +x`
+     both. On a new project `check-comments.sh` stays in whole-tree mode
+     (`MODE_DEFAULT=whole`).
+   - From `planning/verify-SEED/` copy `guard-shell.sh` to `scripts/guard-shell.sh`
+     (`chmod +x`) and `hooks.json` to `.cursor/hooks.json`. The hub Safety rails
+     name this hook as the mechanism.
+   - A ban the intent names ships as a lint entry, not a paragraph. Measure it
+     first (`golangci-lint run --enable-only <linter> ./...` on Go). Record the
+     finding count in the commit that enables it. The commented `forbidigo` and
+     `depguard` lines in the seed are the slot, not a recommendation to enable them.  
    - Root **`lefthook.yml`**: pre-commit → `make verify` (not ad-hoc partial checks).
      Post-commit runs `GRAPHIFY_BACKEND=none graphify update .`. **`commit-msg`**
      runs `scripts/check-commit-subject.sh` — that hook **is** the commit
@@ -251,14 +266,15 @@ Keep `planning/checklists/`, `planning/intents/`, and `planning/spoke-seeds/`.
    - `build` — host `go build ./...`  
    - `build-all` — multi-platform cross-compile into `dist/` (linux/darwin ×
      amd64/arm64 by default; override `BINARY` / `MAIN_PKG` / `GOOS_LIST`)  
-   - `verify` — `lint` + `test` + `build` (this is the gate; not `build-all`)  
+   - `checks` — every `scripts/checks/*.sh`
+   - `verify` — `lint` + `test` + `build` + `checks` (this is the gate; not `build-all`)  
    - `fmt`, `vet`, `clean`, `install-hooks`, `help`  
    Adapt package paths (`MAIN_PKG`) to the real `cmd/` layout.  
 4. Run **`lefthook install`** (or `make install-hooks`) so hooks are active in
    this clone.  
 5. Bootstrap AC **fails** if any of these files are missing (including
    `scripts/check-commit-subject.sh`), if `verify` target is not
-   lint+test(+build), or if hooks are not installed / do not invoke verify and
+   lint+test(+build)+checks, or if hooks are not installed / do not invoke verify and
    `commit-msg`.
    **Do not require `make verify` to pass** — the repo has no source code yet.
    T01 creates the skeleton; verify first passes in T01.  
@@ -327,7 +343,7 @@ It creates the minimal runnable program so that `make verify` passes:
   stubs, and the root Makefile verify target. No business logic.
 - Other stacks: the minimal entrypoint and test that make `make verify` pass.
   No business logic.
-- After T01, `make verify` must pass (lint + test + build on the skeleton).
+- After T01, `make verify` must pass (lint + test + build + checks on the skeleton).
 - T01 acceptance includes: when `graphify` is on the PATH and the skeleton source exists, run `GRAPHIFY_BACKEND=none graphify update .` once. If that fails because there is no graph yet, record "graph absent" and continue. An empty source tree skips the build and does not fail T01. `make verify` passing remains the T01 bar. Do not call any other `graphify` subcommand.
 4. Create each stub from the task template: Feature, Description, Requirements,
    Acceptance Criteria (the thing), Definition of Done pointer, empty Execution
@@ -385,10 +401,10 @@ not an error. Running it before the artifacts exist is a no-op, so rerun it.
 - [ ] Domain Routing Map lists domain and dependency spokes only
 - [ ] Craft table lists only file spokes that still exist; moment spokes are absent from both tables
 - [ ] `debug.mdc`, `review.mdc`, and `decisions.mdc` exist, `alwaysApply: false`, no globs
-- [ ] `LANGUAGE-craft.mdc` renamed; language spoke still has **After the new test is green**
+- [ ] `LANGUAGE-craft.mdc` renamed; language spoke still has **After the new test is green** and **Comments**
 - [ ] `ui.mdc` absent when there is no interface; `observability.mdc` absent for a one-shot CLI or library
 - [ ] `planning/spoke-seeds/deprecation.mdc` present and not copied into `.cursor/rules/` unless this feature removes a public surface
-- [ ] Git repo exists; root `Makefile` has `verify` (lint+test); lint config present;
+- [ ] Git repo exists; root `Makefile` has `verify` (lint+test+checks); lint config present;
       lefthook (or approved equivalent) installed and runs that verify on pre-commit
       (note: `make verify` may fail — no source code yet; T01 makes it pass)  
 - [ ] Primary language (and other baseline tools) at **latest stable**; deps installed at current stables (or concern documented)  
@@ -409,6 +425,8 @@ not an error. Running it before the artifacts exist is a no-op, so rerun it.
 - [ ] INDEX header has slice shape; every row has Feature `F01` and a stub
 - [ ] Hub still has Definition of Done, Commit messages (machine check), and Irreversible steps
 - [ ] Root `scripts/check-commit-subject.sh` present and executable; `lefthook.yml` has `commit-msg`
+- [ ] `scripts/checks/` contains `README.md`, inert `README.sh.txt`, executable `check-comments.sh` (whole-tree) and `check-index.sh`; `make verify` runs `checks`
+- [ ] `.cursor/hooks.json` points `beforeShellExecution` at executable `scripts/guard-shell.sh`
 - [ ] Every rule bootstrap wrote names its destination (linter, hook, test, prose); hook- or lint-enforceable rules are installed as tooling, not prose only
 - [ ] `planning/checklists/definition-of-done.md`, `security.md`, and `observability.md` present
 - [ ] No product source for the chosen stack (Go: no `cmd/`, `internal/`, `pkg/`, `migrations/`)
@@ -442,7 +460,9 @@ not an error. Running it before the artifacts exist is a no-op, so rerun it.
 
 ### Git / hooks
 - git: initialized | already present
-- Makefile verify: present → `make verify` (= lint + test + build); Go also has `build-all`
+- Makefile verify: present → `make verify` (= lint + test + build + checks); Go also has `build-all`
+- checks: `scripts/checks/` (comment check whole-tree, index check, inert template)
+- shell guard: `.cursor/hooks.json` → `scripts/guard-shell.sh`
 - lint config: .golangci.yml | <stack> | MISSING (fail)
 - lefthook: configured + installed → pre-commit runs make verify; post-commit runs `GRAPHIFY_BACKEND=none graphify update .`; commit-msg enforces `Fnn Tnn Sn`
 - graphify CLI: installed (`command -v` path) | install failed (concern; name the installer errors)

@@ -33,6 +33,7 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 exec python3 - "${TARGET}" "${PACK_ROOT}" <<'PY'
+import json
 import os
 import re
 import shutil
@@ -424,6 +425,126 @@ if cleanup_src.is_file():
             notes.append("scaffold " + line)
     if proc.returncode != 0:
         notes.append("cleanup-scaffold failed; see its output")
+
+# Checks slot and shell guard. Append only. A second run must not duplicate.
+checks_dir = target / "scripts" / "checks"
+checks_dir.mkdir(parents=True, exist_ok=True)
+template_src = pack / "templates/seeds/checks/TEMPLATE.sh"
+readme_src = pack / "templates/seeds/checks/README.md"
+template_dst = checks_dir / "README.sh.txt"
+readme_dst = checks_dir / "README.md"
+if template_src.is_file() and not template_dst.is_file():
+    shutil.copyfile(template_src, template_dst)
+    insertions.append("scripts/checks/README.sh.txt created from TEMPLATE.sh")
+elif template_dst.is_file():
+    notes.append("scripts/checks/README.sh.txt already present")
+if readme_src.is_file() and not readme_dst.is_file():
+    shutil.copyfile(readme_src, readme_dst)
+    insertions.append("scripts/checks/README.md created from seed")
+elif readme_dst.is_file():
+    notes.append("scripts/checks/README.md already present")
+
+index_src = pack / "templates/seeds/checks/check-index.sh"
+index_dst = checks_dir / "check-index.sh"
+if index_src.is_file() and not index_dst.is_file():
+    shutil.copyfile(index_src, index_dst)
+    index_dst.chmod(0o755)
+    insertions.append("scripts/checks/check-index.sh created from seed")
+elif index_dst.is_file():
+    notes.append("scripts/checks/check-index.sh already present")
+
+comments_src = pack / "templates/seeds/checks/check-comments.sh"
+comments_dst = checks_dir / "check-comments.sh"
+if comments_src.is_file() and not comments_dst.is_file():
+    text = read_text(comments_src).replace("MODE_DEFAULT=whole", "MODE_DEFAULT=ratchet", 1)
+    comments_dst.write_text(text, encoding="utf-8")
+    comments_dst.chmod(0o755)
+    insertions.append("scripts/checks/check-comments.sh created in ratchet mode")
+elif comments_dst.is_file():
+    notes.append("scripts/checks/check-comments.sh already present")
+if comments_dst.is_file():
+    proc = subprocess.run(
+        ["bash", str(comments_dst)],
+        cwd=target,
+        env={**os.environ, "TURBOPLAN_COMMENTS": "whole"},
+        capture_output=True,
+        text=True,
+    )
+    count = sum(1 for line in proc.stdout.splitlines() if line and not line.startswith(" "))
+    notes.append(f"check-comments whole-tree count: {count}")
+
+makefile = target / "Makefile"
+checks_block = (
+    "\n# Every rule this repo decided to enforce. Adding a file here is how a lesson\n"
+    "# from /dialectic-of-cognition becomes permanent.\n"
+    "checks:\n"
+    "\t@printf '› checks\\n'\n"
+    "\t@set -e; \\\n"
+    "\tfor c in scripts/checks/*.sh; do \\\n"
+    "\t  [ -e \"$$c\" ] || continue; \\\n"
+    "\t  printf '› %s\\n' \"$$c\"; bash \"$$c\"; \\\n"
+    "\tdone\n"
+    "\nverify: checks\n"
+)
+if not makefile.is_file():
+    notes.append("Makefile absent, checks target not added")
+else:
+    mk = read_text(makefile)
+    if re.search(r"(?m)^checks:", mk):
+        notes.append("Makefile already has checks target")
+    else:
+        makefile.write_text(mk + ("" if mk.endswith("\n") else "\n") + checks_block, encoding="utf-8")
+        insertions.append("Makefile checks target appended")
+
+hooks_src = pack / "templates/seeds/hooks/hooks.json"
+hooks_dst = target / ".cursor" / "hooks.json"
+guard_src = pack / "templates/seeds/hooks/guard-shell.sh"
+guard_dst = target / "scripts" / "guard-shell.sh"
+guard_entry = {
+    "command": "scripts/guard-shell.sh",
+    "failClosed": False,
+    "timeout": 10,
+}
+if guard_src.is_file() and not guard_dst.is_file():
+    guard_dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(guard_src, guard_dst)
+    guard_dst.chmod(0o755)
+    insertions.append("scripts/guard-shell.sh created from seed")
+elif guard_dst.is_file():
+    notes.append("scripts/guard-shell.sh already present")
+
+if hooks_src.is_file() and not hooks_dst.is_file():
+    hooks_dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(hooks_src, hooks_dst)
+    insertions.append(".cursor/hooks.json created from seed")
+elif hooks_dst.is_file():
+    try:
+        data = json.loads(read_text(hooks_dst))
+    except json.JSONDecodeError:
+        notes.append(".cursor/hooks.json is not valid JSON; left unchanged")
+        data = None
+    if isinstance(data, dict):
+        hooks = data.setdefault("hooks", {})
+        if not isinstance(hooks, dict):
+            notes.append(".cursor/hooks.json hooks was not an object; left unchanged")
+        else:
+            lst = hooks.get("beforeShellExecution")
+            already = isinstance(lst, list) and any(
+                isinstance(item, dict) and item.get("command") == "scripts/guard-shell.sh"
+                for item in lst
+            )
+            if already:
+                notes.append(".cursor/hooks.json already runs scripts/guard-shell.sh")
+            elif lst is None:
+                hooks["beforeShellExecution"] = [guard_entry]
+                hooks_dst.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+                insertions.append("beforeShellExecution guard merged into .cursor/hooks.json")
+            elif isinstance(lst, list):
+                lst.append(guard_entry)
+                hooks_dst.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+                insertions.append("beforeShellExecution guard merged into .cursor/hooks.json")
+            else:
+                notes.append("beforeShellExecution was not a list; left unchanged")
 
 graph_result = "CLI missing, graph not built"
 graph_json = target / "graphify-out" / "graph.json"

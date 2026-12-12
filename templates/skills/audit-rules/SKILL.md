@@ -51,7 +51,7 @@ Extract from every skill: frontmatter, path refs, tool allowances.
   (four sections), **Project Architecture**, **Delivery Principles**,
   **Definition of Done**, **Commit messages**, **Irreversible steps**, and
   **Rule Maintenance** steps **0–7**. If bootstrap stripped these → `MISSING`
-- **Commit subjects:** execute and complete forbid `git add -A` and never use it as a step. Mentioning the phrase in a “do not” list is expected. Execute commits locally and does not push. Complete pushes. Root `lefthook.yml` has `commit-msg` → `scripts/check-commit-subject.sh`. The grammar regex is named once in hub **Commit messages**; repeating it per skill is `DUPLICATE`. Missing hook or script → `BROKEN`.
+- **Commit subjects:** execute and complete forbid `git add -A`. Enforced by `scripts/guard-shell.sh`. Missing `.cursor/hooks.json` or that script → `BROKEN`. Execute commits locally and does not push. Complete pushes. Root `lefthook.yml` has `commit-msg` → `scripts/check-commit-subject.sh`. The grammar regex is named once in hub **Commit messages**; repeating it per skill is `DUPLICATE`. Missing hook or script → `BROKEN`.
 - **Intent:** `planning/intents/` exists. A missing `Fnn.md` before `/grill-me`
   is `PENDING_SCAFFOLD`. Grill’s skill requires an explicit yes before writing
   one
@@ -60,12 +60,12 @@ Extract from every skill: frontmatter, path refs, tool allowances.
 - **Skill anatomy:** every `.cursor/skills/*/SKILL.md` has `## Common rationalizations`,
   `## Red flags`, `## Verification`, and `## Under pressure`
 - **Hooks:** lefthook (or the runner named in the hub) present and wired to
-  lint+test; root `Makefile` with `verify`; `commit-msg` enforces commit
+  lint+test+checks; root `Makefile` with `verify`; `commit-msg` enforces commit
   subjects via `scripts/check-commit-subject.sh`; the lint config named in the
   hub is present. Go projects: `.golangci.yml`. Flag absence as `BROKEN`
   (execute/complete must hard-abort)
 - **Complete skill:** `/task-3-complete` documents push-by-default, `--no-push`,
-  the definition of done, and mandatory Manual test / Nothing to test
+  the definition of done, and a Manual test with Command, Observable, and Artifact, or Nothing to test
 - **Execute skill:** `/task-2-execute` documents the verify presence abort,
   red-then-green for behavior changes, local `Fnn Tnn Sn` commits, and the
   irreversible pause
@@ -82,6 +82,11 @@ Extract from every skill: frontmatter, path refs, tool allowances.
   with a note. Do not delete it. Do not flag a missing committed `graphify-out/`.
   Its absence from git is correct. A graph edge is not evidence that a latent
   bug still applies.
+- **Lint bans:** a project ban belongs in the lint config, and only after a measurement. `mnd` → 251 findings because it flags every threshold, not the five-digit ones the rule meant. `sloglint` → 15 findings, all `DiscardHandler` in tests, which the rule never mentioned. Enabling either without a new measurement is `GAP`.
+- **Comments:** `scripts/checks/check-comments.sh` is the comment policy. An unclean tree stays on the ratchet. Record the whole-tree count, or sweep. Do not add a sweep skill.
+- **Manual test:** a Manual test section without an `Artifact:` line is `GAP`. `Nothing to test` with a reason is not a gap.
+- **Verification rung:** a task whose definition of done names rung 4 with no property test, model check, or proof is `GAP`. A task that names no rung is not a gap.
+- **INDEX:** `scripts/checks/check-index.sh` failing (a Status cell `Done`, two `InProgress` rows, a forward dependency) is `BROKEN` when `planning/phases/INDEX.md` exists. A missing index before bootstrap is `PENDING_SCAFFOLD`.
 - **Prose quality** (hub `turboplan:disposition-principle` block): flag lines as
   `RESTATES_COMMAND` (repeats a Makefile target or manifest pin the agent can
   open), `NO_OP` (deleting it changes no behaviour), `HEDGE` (`should`, `be
@@ -117,7 +122,7 @@ End with counts summary.
 - Auto-editing a rule during this audit
 - Calling a latent bug “still open” or “fixed”
 - Treating an empty `planning/intents/` before grill as `BROKEN`
-- Ignoring an execute or complete skill that tells the agent to run `git add -A`
+- Ignoring an execute or complete skill that tells the agent to stage the whole tree
 - Marking a keep-class line (measured number, returning failure, named choice against the obvious shape, `Docs:` URL) as `NO_OP`
 
 ## Under pressure

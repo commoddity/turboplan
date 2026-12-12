@@ -104,7 +104,7 @@ Then:
    - Success
    - Constraint
    - Out of scope
-   - Quality bar (tests, latency, security, compatibility — concrete)
+   - Quality bar (tests, latency, security, compatibility — concrete), including the verification rung (1–4). Rung 4 names one invariant and one tool, or the bar names none.
    - Slice shape: **horizontal layers** or **vertical user paths**, with one
      sentence why
 3. Ask for an explicit **yes**
@@ -137,6 +137,7 @@ sections below. Create `planning/intents/` if needed.
 ## Constraint
 ## Out of scope
 ## Quality bar
+Verification rung: <1-4, or none. Rung 4 names one invariant and one tool.>
 ## Slice shape
 horizontal layers | vertical user paths
 <one sentence why>

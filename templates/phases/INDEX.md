@@ -7,14 +7,27 @@
 **Rule**: Only one task `InProgress` unless the human approves more.
 **INDEX Status**: use `✅` when complete (never the word `Done` in this column).
 **Commit subject**: `F01 T01 S1 Add the skeleton entrypoint.`
+
+Status moves `Pending` → `Planned` → `InProgress` → `✅`, or `Blocked` and back to `InProgress`. The column stores `✅`, never the word Done.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Planned
+    Planned --> InProgress
+    InProgress --> Blocked
+    Blocked --> InProgress
+    state "Done (rendered ✅)" as DoneRendered
+    InProgress --> DoneRendered
+```
 Machine check: `^F[0-9]{2,} T[0-9]{2,} S[1-9][0-9]* [A-Z][^.!?]*\.$`
 
 | ID | Feature | Title | Status | Depends-on | Next | Layer | Notes |
 | -- | ------- | ----- | ------ | ---------- | ---- | ----- | ----- |
 | T01 | F01 | [{{T01_TITLE}}](./T01-{{slug}}.md) | Pending | — | T02 | L0 | |
 | T02 | F01 | [{{T02_TITLE}}](./T02-{{slug}}.md) | Pending | T01 | T03 | L1 | |
-| T03 | F01 | [{{T03_TITLE}}](./T03-{{slug}}.md) | Pending | T02 | T04 | L2 | |
-| Tnn | F01 | [E2E / live proof](./Tnn-e2e.md) | Pending | T(n-1) | — | L8 | Holistic CoS |
+| T03 | F01 | [{{T03_TITLE}}](./T03-{{slug}}.md) | Pending | T02 | Tnn | L2 | |
+| Tnn | F01 | [E2E / live proof](./Tnn-e2e.md) | Pending | T03 | — | L8 | Holistic CoS |
 
 ## Slice shape
 

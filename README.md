@@ -11,7 +11,7 @@ It allows planning and execution of complex software engineering features using 
 - 🎯 **Context before code** — the agent refuses to build without a goal, scope, and constraints
 - 🏗️ **Build in phases** — `plan → execute → complete`, one verifiable layer at a time
 - 🤖 **Subagents do the legwork** — explorers, reviewers, and verifiers work in parallel; the parent keeps design
-- ♻️ **Evolve as you learn** — a repeated miss becomes a check, a pointer, or a problem class
+- ♻️ **Evolve as you learn** — a repeated miss becomes a check in `scripts/checks/`, a pointer, or a problem class
 - 🔎 **Local code graph** — a free on-machine index of product source; rules stay the authority
 - 🧩 **Product-agnostic** — no sample product bundled; adapts to your stack
 
@@ -40,7 +40,7 @@ One argument: the **absolute path** of the target project.
 ./scripts/install-into.sh /absolute/path/to/YOUR_PROJECT
 ```
 
-The script copies rules, skills, phase templates, checklists, and the verify seeds (Makefile, lefthook, commit-msg checker, cleanup helper) into your repo. It does not build a code graph.
+The script copies rules, skills, phase templates, checklists, and the seeds into `planning/`. The verify seed includes the Makefile, lefthook, the commit-msg checker, the cleanup helper, the checks (`TEMPLATE.sh`, the comment check, the index check), and the shell-guard hook. It does not build a code graph, and it does not promote those seeds to the repo root. `/bootstrap-turboplan` does that.
 
 A project that already has `.cursor/rules/general.mdc` and the dialectic skill is already on Turboplan. Do not run the installer again. Upgrade it:
 
@@ -99,7 +99,16 @@ period at the end, no second sentence. Machine check:
 ```
 
 `/task-3-complete` adds the close-out commit in the same shape, then pushes.
-Execute does not push.
+Execute does not push. Execute captures a runtime artifact when the slice has
+one. Complete’s manual test names the command, what the operator sees, and the
+path of that artifact. A pure library may say `Nothing to test` and why.
+
+`make verify` is lint + test + build + every script in `scripts/checks/`. The comment check and the index check need `python3`. A new
+project’s comment check scans the whole tree, because the tree starts clean.
+An upgrade ships that same check in ratchet mode: legacy comments stay, and a
+comment this change added fails. `scripts/checks/check-index.sh` checks the
+phase index. `.cursor/hooks.json` runs `scripts/guard-shell.sh` before a shell
+command. The commands it refuses are named in the hub Safety rails.
 
 During execute, **ponytail** is the size rule for product source: the smallest change that still reaches callers, the failing test, and `make verify`. It does not shorten rules, skills, plans, or the README, and it does not skip an irreversible pause.
 
@@ -151,6 +160,8 @@ This workflow is built for **Cursor**. After install, a project has:
 - **Rules** under `.cursor/rules/` — hub is `general.mdc`; domain spokes sit beside it. Cursor loads these as project rules.
 - **Skills** under `.cursor/skills/*/SKILL.md` — invocable commands (`/grill-me`, `/task-1-plan`, `/task-2-execute`, `/task-3-complete`, …) for Cursor agents.
 
+Bootstrap then adds `.cursor/hooks.json`, which runs `scripts/guard-shell.sh` before a shell command, and `scripts/checks/`, which `make verify` runs.
+
 Combined with the hub's routing map, the evolving `.cursor/rules/*.mdc` files are maintained by `/dialectic-of-cognition`.
 
 ## 🛡️ Hard Rules
@@ -159,11 +170,14 @@ Combined with the hub's routing map, the evolving `.cursor/rules/*.mdc` files ar
 - 1️⃣ **One InProgress phase task** at a time unless the human explicitly allows more.
 - ✅ **INDEX Status** uses `✅` when complete (not the word `Done` in the INDEX column).
 - 📝 **Commit subjects** are `Fnn Tnn Sn One sentence.` Execute commits locally. Complete pushes. A seeded `commit-msg` hook refuses a subject that does not match.
+- 🧪 **`make verify`** is lint + test + build + `scripts/checks/`. The comment check and the index check ship in that directory. The shell guard is `scripts/guard-shell.sh`, wired from `.cursor/hooks.json`.
+- 💬 **Comments** state what a caller may rely on, in at most three lines, or they are a toolchain directive. A comment inside a function body is a failed check.
+- 🪜 **Verification** has four rungs in the definition of done. Rung 4 is required only when the intent names an invariant.
 - 🧪 **Behavior changes** start from a test that fails, then the code that makes it pass.
 - ⏸️ **Irreversible steps** (auth, destructive data changes, payments, secrets, anything `git revert` cannot undo) wait for an explicit yes.
 - 🚫 Product **features** are out of scope for bootstrap; bootstrap produces rules +
 phases + skills wiring + dependency spokes from docs + human `README.md` +
-`.gitignore` + **root verify gate** (Makefile / lefthook / lint config; not the app itself).
+`.gitignore` + **root verify gate** (Makefile / lefthook / lint config / `scripts/checks/` / shell guard; not the app itself).
 - 🧪 Execute/complete **fail closed** if verify tooling is missing — package tests alone are not green.
 - 📏 **Ponytail** sizes product source during execute. It does not size rules, skills, plans, or the README.
 - 🔎 **Code graph** stays on the machine. Free local `graphify` CLI only. `GRAPHIFY_BACKEND=none`. Commands are `update` and `query`. Do not commit `graphify-out/`.
@@ -224,18 +238,21 @@ The hub also carries always-on cores that dialectic does **not** replace:
 tooling is missing (Makefile, lint config, lefthook pre-commit→verify). Package tests alone
 are not the gate.
 - `/task-3-complete` **pushes** the completed branch by default (`--no-push` to skip) and always
-emits a **Manual test** section (or `Nothing to test` + why).
-- `/bootstrap-turboplan` creates the verify gate from seed files (Makefile, lint config, lefthook),  
-using latest stable toolchain versions. For Go projects, the seed Makefile includes  
-`lint`, `test`, `build`, `build-all` (multi-platform), and `verify` (= lint+test+build).  
-Bootstrap ships this to the project root (from `templates/seeds/verify/` →  
-`planning/verify-SEED/` after install — bootstrap must still copy/adapt to  
+emits a **Manual test** section with Command, Observable, and Artifact (or `Nothing to test` + why).
+- `/bootstrap-turboplan` creates the verify gate from seed files (Makefile, lint config, lefthook, checks, shell guard),
+using latest stable toolchain versions. For Go projects, the seed Makefile includes
+`lint`, `test`, `build`, `build-all` (multi-platform), `checks`, and `verify` (= lint+test+build+checks).
+Bootstrap ships this to the project root (from `templates/seeds/` →
+`planning/verify-SEED/` after install — bootstrap must still copy/adapt to
 **repo root** + `lefthook install`). The same seeds ship
 `scripts/check-commit-subject.sh` and the `commit-msg` hook, so the subject
-grammar is enforced instead of repeated across skills. As its last step,
-bootstrap runs `scripts/cleanup-scaffold.sh`, which deletes a seed only once the
-root artifact it seeds exists, and keeps the phase templates that `/setup-tasks`
-and `/grill-me` read.
+grammar is enforced instead of repeated across skills. They also ship
+`scripts/checks/` (`check-comments.sh` whole-tree, `check-index.sh`, an inert
+template) and `.cursor/hooks.json` → `scripts/guard-shell.sh`. A lint ban the
+intent names is an entry in the lint config after a measurement, not a paragraph.
+As its last step, bootstrap runs `scripts/cleanup-scaffold.sh`, which deletes a
+seed only once the root artifact it seeds exists, and keeps the phase templates
+that `/setup-tasks` and `/grill-me` read.
 
 ### 📕 Influence
 
@@ -259,7 +276,7 @@ That is the philosophical warrant for treating `.cursor/rules/` as a **material 
 
 Authority: Rule Maintenance in the installed `general.mdc`. Invoke manually after non-trivial sessions; `/task-3-complete` runs it as part of close-out.
 
-- **Disposition** — Before Mode A, choose one destination. A mistake `make verify` can catch becomes a check, and that check's failure text names the fix. A slow search becomes one pointer in the spoke that already owns the path. A failure the next agent must recognize stays a symptom / cause / fix row. Surviving prose passes the hub's quality test: it restates no openable command, pin, or path, and it keeps measured limits, returning failures, and `Docs:` URLs.
+- **Disposition** — Before Mode A, choose one destination. A mistake `make verify` can catch becomes a file in `scripts/checks/`, written in that session. Prove the check fails on the real mistake before it passes. The failure text names the fix. A slow search becomes one pointer in the spoke that already owns the path. A failure the next agent must recognize stays a symptom / cause / fix row. Surviving prose passes the hub's quality test: it restates no openable command, pin, or path, and it keeps measured limits, returning failures, and `Docs:` URLs.
 - **Mode A** — After qualifying debugging (>5 min, docs consulted, multiple attempts, or non-obvious root cause): extract a class that does not need a file name, then encode it.
 - **Mode B** — After structural code changes: update the map. A map entry may name files, routes, and components. It does not have to pass the class test.
 - **Shared** — Prefer refining overlapping entries over proliferating duplicates; propose a human-approved split if a rule file exceeds ~600 lines (earlier if approaching ~550); timestamp `<!-- last-verified: YYYY-MM -->`; review entries older than six months when working in that domain.
@@ -272,11 +289,11 @@ If Modes A/B find nothing: *"Nothing to capture — session was routine."*
 .
 ├── scripts/
 │   ├── install-into.sh ........... 🎯 One-shot installer (absolute project path)
-│   ├── upgrade-into.sh ........... ⬆ Existing Turboplan project → methodology 2
+│   ├── upgrade-into.sh ........... ⬆ Existing project → methodology 2, checks, shell guard
 │   └── validate-skills.sh ........ 🧪 Structure check for skills, commit format, checklists
 ├── METHODOLOGY.md ................ 🧠 Why this works; entry points; work loop
 ├── templates/
-│   ├── seeds/ .................... 🌱 readme · gitignore · verify (Makefile / lefthook / commit-msg · cleanup · golangci / graphifyignore)
+│   ├── seeds/ .................... 🌱 readme · gitignore · verify · checks · hooks
 │   ├── checklists/ ............... ✅ definition of done · security · observability
 │   ├── rules/ .................... 📜 Hub, domain example, file-craft spokes, moment spokes
 │   ├── spoke-seeds/ .............. 📎 deprecation.mdc (copied live only for a removal)

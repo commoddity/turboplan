@@ -37,7 +37,7 @@ rm_path() {
 }
 
 # Known seed names. Anything else in the directory means a human added notes.
-VERIFY_SEED_NAMES=" Makefile lefthook.yml check-commit-subject.sh cleanup-scaffold.sh graphifyignore golangci.yml "
+VERIFY_SEED_NAMES=" Makefile lefthook.yml check-commit-subject.sh cleanup-scaffold.sh graphifyignore golangci.yml TEMPLATE.sh checks-README.md check-comments.sh check-index.sh hooks.json guard-shell.sh "
 RULES_KNOWN=" general.mdc LANGUAGE-craft.mdc security.mdc api.mdc ui.mdc observability.mdc debug.mdc review.mdc decisions.mdc EXAMPLE-domain.mdc "
 
 seed_dir="planning/verify-SEED"
@@ -58,6 +58,14 @@ if [[ -d "${seed_dir}" ]]; then
     missing_ref="root lefthook.yml"
   elif grep -q 'check-commit-subject.sh' lefthook.yml && [[ ! -x scripts/check-commit-subject.sh ]]; then
     missing_ref="scripts/check-commit-subject.sh (lefthook commit-msg needs it)"
+  elif [[ ! -d scripts/checks ]]; then
+    missing_ref="scripts/checks/"
+  elif ! grep -q '^checks:' Makefile; then
+    missing_ref="Makefile checks target"
+  elif [[ ! -x scripts/guard-shell.sh ]]; then
+    missing_ref="scripts/guard-shell.sh"
+  elif [[ ! -f .cursor/hooks.json ]]; then
+    missing_ref=".cursor/hooks.json"
   fi
   if [[ -n "${unexpected}" ]]; then
     keep_path "${seed_dir}" "unexpected files:${unexpected}"

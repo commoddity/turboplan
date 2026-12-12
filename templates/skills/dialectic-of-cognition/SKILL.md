@@ -39,6 +39,19 @@ Query tokens must already be labels in the graph. If none match, say so and do n
 | A log or service the agent could not see | An access note in that spoke, held for a yes. |
 | A steering sentence that does not change behavior | A removal proposal, held for a yes. |
 
+When the destination is the verify gate, write the check now, in this session.
+A lesson recorded as prose instead of a check is the failure this pack exists to
+prevent.
+
+1. Copy `scripts/checks/TEMPLATE.sh` to `scripts/checks/<rule-name>.sh`.
+2. Prove it fails on the real mistake before it passes on the fixed tree. Paste
+   the failing output in your report. A check never seen red is a guess.
+3. Make the message name the fix, in the contract's three-part shape.
+4. Scope it to what the change introduces, unless the tree is already clean.
+   A check that fails on three hundred legacy lines is deleted within a week.
+5. Re-run `make verify`. It now includes the check by directory, with no
+   Makefile edit.
+
 Graph evidence:
 
 - An `EXTRACTED` edge may justify a pointer or a check, or fill a map gap Mode B may name.
@@ -123,6 +136,9 @@ not opened, the entry stays unfinished.
 | "`LESSONS.md` already recorded it." | That file is navigation memory. A class still goes through symptom, cause, and fix, or the session was routine. |
 | “A new spoke is cleaner than editing the old entry.” | Refine the overlapping entry. Propose a split only past the size threshold. |
 | “The docs probably say this.” | Open the Docs URL. Until then the claim is unverified. |
+| "The check is more work than the sentence." | Then it is the sentence forever, and every later session re-reads it. Write the check. |
+| "I'll add the check in a follow-up task." | The lesson is in this session's context now. A follow-up task starts without it. |
+| "The whole tree fails this rule; I'll write prose instead." | Scope the check to added lines. The ratchet is the check. |
 
 ## Red flags
 
@@ -136,6 +152,8 @@ not opened, the entry stays unfinished.
 - A doc URL cited without opening it this session
 - A rule file edited outside this skill or `/task-3-complete`
 - Silence where the output should say the session was routine
+- A lesson marked "verify gate" with no file in `scripts/checks/`
+- A check that was never seen failing
 
 ## Under pressure
 

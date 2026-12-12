@@ -226,7 +226,9 @@ Standing bar for every close-out:
 - Untrusted input, auth, or secrets reviewed against [`planning/checklists/security.md`](../../planning/checklists/security.md)
 - A new production path has a log or metric, or close-out says nothing to observe, per [`planning/checklists/observability.md`](../../planning/checklists/observability.md)
 - Irreversible steps were paused for a human
-- Manual test section filled (`Nothing to test` plus why, when that is honest)
+- Manual test section filled with Command, Observable, and Artifact, or `Nothing to test` plus why when that is honest
+
+The checklist’s verification ladder is four rungs. Rung 4 is required only when the intent names an invariant.
 
 ### Project quality bar
 
@@ -267,7 +269,7 @@ Rules:
 - No second line, no trailer, no `Co-authored-by`.
 - No type prefix (`feat:`, `fix:`).
 - No emoji.
-- Stage the files that sentence describes. `git add -A` is forbidden.
+- Stage the files that sentence describes.
 - `/task-2-execute` makes these commits locally on the `<stub-stem>` branch and does not push.
 - `/task-3-complete` makes the close-out commit in the same format, then pushes (unless `--no-push`).
 - `T00` is reserved for a bootstrap infrastructure commit, and only when the human explicitly asks bootstrap to commit. Example: `F01 T00 S1 Seed the operating files for the project.`
@@ -299,8 +301,12 @@ NEVER do these without explicit user approval:
 - Push outside `/task-3-complete`
 - Use a commit subject that fails the Commit messages check above
 - Force-push, rewrite shared history, or commit secrets
+- `git add -A`, `git add .`, or `git add --all`
+- `--no-verify` or `git commit --amend`
 - {{EXTRA_NO_GO_1}}
 - {{EXTRA_NO_GO_2}}
+
+Enforced by scripts/guard-shell.sh (.cursor/hooks.json).
 
 ### Package managers / toolchain
 
@@ -345,7 +351,7 @@ A map entry may name files, routes, and components. A map entry that fails the c
 <!-- /turboplan:abort-gate -->
 
 <!-- turboplan:disposition-principle -->
-A mechanical miss becomes a check in the repo’s verify gate (`Makefile`, lefthook, the lint config). A recognition class stays a symptom / cause / fix entry. A file-specific fact stays in the spoke whose globs own that path. The disposition procedure is `/dialectic-of-cognition`. Do not add it to this hub.
+A mechanical miss becomes a check in the repo’s verify gate (`Makefile`, lefthook, the lint config). A recognition class stays a symptom / cause / fix entry. A file-specific fact stays in the spoke whose globs own that path. The disposition procedure is `/dialectic-of-cognition`. The procedure is in /dialectic-of-cognition; the destination is scripts/checks/. Do not add it to this hub.
 
 **Prose quality — delete or rewrite** a line that restates a command, a pin, or a path the agent can open; that hedges (`should`, `be careful`, `make sure`); that narrates history; that duplicates another file; or that nobody could tell was followed. **Keep** a measured limit with its number, a returning failure mode, a choice against the obvious shape (name the obvious shape), a contract a caller depends on, or an external fact with a `Docs:` URL. A rule is an imperative or a named failure mode.
 <!-- /turboplan:disposition-principle -->

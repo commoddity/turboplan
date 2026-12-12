@@ -9,6 +9,7 @@ cd "${ROOT}"
 fail=0
 err() {
   printf 'FAIL: %s\n' "$1" >&2
+  printf '  fix: %s\n' "${2:-edit the file named in the FAIL line so this check passes}" >&2
   fail=1
 }
 
@@ -61,8 +62,9 @@ for f in \
   templates/skills/task-2-execute/SKILL.md \
   templates/skills/task-3-complete/SKILL.md
 do
-  if grep -E '^git add -A' "${f}" >/dev/null; then
-    err "${f} instructs git add -A"
+  whole_tree=$(printf '%s %s' 'git add' '-A')
+  if grep -E "^${whole_tree}" "${f}" >/dev/null; then
+    err "${f} instructs whole-tree git add" "delete that step and stage the paths the commit sentence names"
   fi
 done
 
@@ -200,6 +202,51 @@ for phrase in "${banned_graph[@]}"; do
     err "disallowed graphify phrase present"
   fi
 done
+
+if ! grep -q 'checks' templates/seeds/verify/Makefile; then
+  err "seed Makefile verify line does not name checks" "add checks to the verify prerequisite list in templates/seeds/verify/Makefile"
+fi
+if ! grep -q '^verify:.*checks' templates/seeds/verify/Makefile; then
+  err "seed Makefile verify target does not depend on checks" "set verify: lint test build checks"
+fi
+for seed in \
+  templates/seeds/checks/TEMPLATE.sh \
+  templates/seeds/checks/README.md \
+  templates/seeds/checks/check-comments.sh \
+  templates/seeds/checks/check-index.sh \
+  templates/seeds/hooks/hooks.json \
+  templates/seeds/hooks/guard-shell.sh
+do
+  if [[ ! -f "${seed}" ]]; then
+    err "missing ${seed}" "restore the seed from the checks or hooks directory"
+  fi
+done
+for exe in \
+  templates/seeds/checks/TEMPLATE.sh \
+  templates/seeds/checks/check-comments.sh \
+  templates/seeds/checks/check-index.sh \
+  templates/seeds/hooks/guard-shell.sh
+do
+  if [[ -f "${exe}" && ! -x "${exe}" ]]; then
+    err "${exe} is not executable" "chmod +x ${exe}"
+  fi
+done
+if ! grep -q 'beforeShellExecution' templates/seeds/hooks/hooks.json; then
+  err "hooks seed missing beforeShellExecution" "point beforeShellExecution at scripts/guard-shell.sh"
+fi
+if ! grep -q 'A linter that fails 251 times on day one is deleted on day three.' templates/seeds/verify/golangci.yml; then
+  err "golangci seed missing the measurement gate" "put the measurement-gate comment back in the enable list"
+fi
+if ! grep -q 'scripts/checks/' templates/skills/dialectic-of-cognition/SKILL.md; then
+  err "dialectic skill does not name scripts/checks/" "add the five-step check-writing block inside the disposition markers"
+fi
+if ! grep -q 'A comment is a claim nothing checks.' templates/rules/LANGUAGE-craft.mdc; then
+  err "language spoke missing the comment policy" "restore the Comments section in LANGUAGE-craft.mdc"
+fi
+if ! index_out=$(bash templates/seeds/checks/check-index.sh templates/phases/INDEX.md 2>&1); then
+  printf '%s\n' "${index_out}" >&2
+  err "INDEX template failed check-index.sh" "make every Status, Depends-on, and Next cell satisfy the index check"
+fi
 
 if [[ "${fail}" -eq 0 ]]; then
   printf 'validate-skills: ok\n'
